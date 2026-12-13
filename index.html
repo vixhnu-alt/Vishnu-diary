@@ -237,7 +237,7 @@ function coverHTML(){
 function pageHTML(p,i){
  var side=i%2?'L':'R',pstyle='',T=null,D=null;
  if(p.t==='e'){D=p.e.design||autoD(p.e);T=TH[D.theme]||TH.sunny;pstyle=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"'}
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br>VISHNU<br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0">Vishnu</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  var inner='';
  if(p.t==='e'){var e=p.e;
   inner='<div class="dt">'+esc(fmt(e.date))+'</div><div class="mood">'+esc(e.mood||'')+'</div><h2>'+esc(e.title||'Untitled')+'</h2><div class="tx">'+esc(e.text)+'</div>'+
@@ -401,7 +401,7 @@ function paginate(e){
  zi.innerHTML='';PG[e.id]={k:key,v:out};return out}
 function pageHTML(p,i){
  var side=i%2?'L':'R';
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br>VISHNU<br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0">Vishnu</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  if(p.t==='new')return '<div class="face page '+side+'"><div class="in"><div class="newp" style="margin:auto">Blank page!! Go wild ✏️💥<br><button class="big" data-a="new">✎ Write today’s entry</button><br><button class="big" data-a="read" style="background:#e9dcc0;color:#5a1f31;font-size:20px">📖 Read the diary</button></div></div></div>';
  var e=p.e,c=p.c,first=p.k===0,D=e.design||autoD(e),T=TH[D.theme]||TH.sunny,s=D.stickers||[];
  var st=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"';
