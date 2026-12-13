@@ -401,7 +401,7 @@ function paginate(e){
  zi.innerHTML='';PG[e.id]={k:key,v:out};return out}
 function pageHTML(p,i){
  var side=i%2?'L':'R';
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br>_ _ _ _ _ _ _<br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br>VISHNU<br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  if(p.t==='new')return '<div class="face page '+side+'"><div class="in"><div class="newp" style="margin:auto">Blank page!! Go wild ✏️💥<br><button class="big" data-a="new">✎ Write today’s entry</button><br><button class="big" data-a="read" style="background:#e9dcc0;color:#5a1f31;font-size:20px">📖 Read the diary</button></div></div></div>';
  var e=p.e,c=p.c,first=p.k===0,D=e.design||autoD(e),T=TH[D.theme]||TH.sunny,s=D.stickers||[];
  var st=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"';
