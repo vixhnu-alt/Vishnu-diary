@@ -237,7 +237,7 @@ function coverHTML(){
 function pageHTML(p,i){
  var side=i%2?'L':'R',pstyle='',T=null,D=null;
  if(p.t==='e'){D=p.e.design||autoD(p.e);T=TH[D.theme]||TH.sunny;pstyle=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"'}
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br>_ _ _ _ _ _ _<br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br> VISHNU <br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  var inner='';
  if(p.t==='e'){var e=p.e;
   inner='<div class="dt">'+esc(fmt(e.date))+'</div><div class="mood">'+esc(e.mood||'')+'</div><h2>'+esc(e.title||'Untitled')+'</h2><div class="tx">'+esc(e.text)+'</div>'+
