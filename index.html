@@ -232,6 +232,7 @@ function coverHTML(){
  return '<div class="cover face" style="position:absolute;inset:0"><div class="stk s1">🦖</div><div class="stk s2">🛹</div><div class="stk s3">⚡</div><div class="stk s4">👾</div><div class="stk s5">🍕</div><div class="stamp">TOP SECRET</div><div class="frame"><h1>MY SUPER SECRET DIARY!!</h1><div class="sub">'+(has?'KEEP OUT!! (yes, you 👀)':'invent a super secret password!')+'</div>'+
  (has?'<input type="password" id="pw" placeholder="secret password…" autocomplete="off"><button class="gbtn" data-a="unlock">LET ME IN!</button><br><button class="link" data-a="hint">ugh, I forgot… gimme a hint</button>'
  :'<input type="password" id="pw" placeholder="invent a password" autocomplete="off"><input id="pw2" placeholder="hint (so you don’t forget, dummy)" autocomplete="off"><button class="gbtn" data-a="create">LOCK IT UP!</button><br><button class="link" data-a="restore">📂 I have a backup file — restore it</button>')+
+   '<div class="msg" id="msg"></div></div></div>';
 }
 function pageHTML(p,i){
  var side=i%2?'L':'R',pstyle='',T=null,D=null;
