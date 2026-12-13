@@ -326,6 +326,8 @@ document.addEventListener('click',async function(ev){
  else if(a==='prev')go(f-1);
  else if(a==='new')openModal();
  else if(a==='bgphoto')$('#bgfile').click();
+ else if(a==='backup')doBackup();
+ else if(a==='restore')$('#rfile').click();
  else if(a==='rec')toggleRec();
  else if(a==='dict')toggleDict();
  else if(a==='adel'){aud=null;showAud()}
