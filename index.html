@@ -357,6 +357,41 @@ document.addEventListener('keydown',function(e){
  if(e.key==='ArrowRight')go(f+1);if(e.key==='ArrowLeft')go(f-1);
  if(e.key==='Escape')$('#lb').classList.remove('on');
 });
+ /* ===== PDF BUTTON — paste this whole block right BEFORE the line:  function unlock(){  ===== */
+(function(){
+ var st=document.createElement('style');
+ st.textContent='#pdfx input,#pdfx button,#pdfx .msg{display:none!important}#pdfx *{animation:none!important}';
+ document.head.appendChild(st);
+ var b=document.createElement('button');b.textContent='📄 PDF';b.title='Save the diary as a PDF';
+ var ind=document.getElementById('ind');ind.parentNode.insertBefore(b,ind);
+ b.addEventListener('click',function(){makePDF()});
+})();
+function loadJS(u){return new Promise(function(res,rej){var el=document.createElement('script');el.src=u;el.onload=res;el.onerror=function(){rej(new Error('load'))};document.head.appendChild(el)})}
+async function makePDF(){
+ try{
+  toast('Making your PDF… ⏳');
+  if(!window.jspdf)await loadJS(window.JSPDF_URL||'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
+  if(!window.htmlToImage)await loadJS(window.H2I_URL||'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
+  try{await document.fonts.ready}catch(x){}
+  var host=document.createElement('div');host.id='pdfx';host.style.cssText='position:fixed;left:-5000px;top:0;width:440px;height:560px;pointer-events:none';
+  host.innerHTML='<div style="position:relative;width:440px;height:560px;overflow:hidden"></div>';document.body.appendChild(host);
+  var box=host.firstChild,doc=null,fcss,list=pages.map(function(p,i){return{p:p,i:i}}).filter(function(x){return x.p.t==='cover'||x.p.t==='end'||x.p.t==='e'});
+  try{
+   for(var k=0;k<list.length;k++){
+    toast('Making page '+(k+1)+' of '+list.length+'…');
+    var x=list[k];box.innerHTML=x.p.t==='cover'?coverHTML():pageHTML(x.p,x.i);
+    await Promise.all([].slice.call(box.querySelectorAll('img')).map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r})}));
+    if(fcss===undefined){try{fcss=await htmlToImage.getFontEmbedCSS(box)}catch(e){fcss=''}}
+    var url=await htmlToImage.toJpeg(box,{pixelRatio:2,quality:.93,width:440,height:560,backgroundColor:'#ffffff',fontEmbedCSS:fcss});
+    if(!doc)doc=new jspdf.jsPDF({unit:'px',format:[440,560],orientation:'portrait',hotfixes:['px_scaling']});else doc.addPage([440,560],'portrait');
+    doc.addImage(url,'JPEG',0,0,440,560);
+   }
+  }finally{host.remove()}
+  doc.save('My-Diary.pdf');toast('Saved as My-Diary.pdf ✔');
+ }catch(err){toast('Couldn’t make the PDF — check your internet and try again.')}
+}
+/* ===== END OF PDF BLOCK ===== */
+
 function unlock(){open=true;$('#nav').classList.remove('hide');var idx=pages.findIndex(function(p){return p.t==='new'});var l=Math.floor(idx/2);go(idx%2?l+1:l)}
 var PG={},mz,aud=null,recObj=null,dictObj=null,dictOn=false,curA;
 function fd2(s){s=s||0;return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)}
