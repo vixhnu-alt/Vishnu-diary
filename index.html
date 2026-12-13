@@ -454,6 +454,36 @@ function build(){
  N=pages.length/2;var h='';
  for(var l=0;l<N;l++){var a=2*l,b=2*l+1,front=pages[a].t==='cover'?coverHTML():pageHTML(pages[a],a),back=pages[b].t==='blank'?'<div class="face page L back"></div>':pageHTML(pages[b],b).replace('class="face','class="face back');h+='<div class="leaf" data-l="'+l+'">'+front+back+'</div>'}
  $('#book').innerHTML=h;go(f,true)}
+document.body.insertAdjacentHTML('beforeend','<input type="file" id="rfile" accept=".json,application/json" hidden><div id="pwm" style="position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px"><div class="card"><h3 id="pwt"></h3><input type="password" id="pwi" autocomplete="off" placeholder="diary password"><div class="row"><button class="big" style="font-size:18px;margin:0;flex:1" data-pw="ok">OK</button><button class="ghost" data-pw="no">Cancel</button></div></div></div>');
+var pwRes=null;
+function askPw(t){return new Promise(function(res){$('#pwt').textContent=t;$('#pwi').value='';$('#pwm').style.display='flex';setTimeout(function(){$('#pwi').focus()},50);pwRes=res})}
+function pwDone(v){$('#pwm').style.display='none';if(pwRes){var r=pwRes;pwRes=null;r(v)}}
+document.addEventListener('click',function(ev){var t=ev.target.closest('[data-pw]');if(t)pwDone(t.dataset.pw==='ok'?$('#pwi').value:null)});
+document.addEventListener('keydown',function(ev){if(ev.target.id==='pwi'&&ev.key==='Enter')pwDone(ev.target.value)});
+document.addEventListener('change',function(ev){if(ev.target.id==='rfile'){var fl=ev.target.files[0];ev.target.value='';if(fl)doRestore(fl)}});
+function u8b(a){var s='';for(var i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)}
+function b8u(s){var b=atob(s),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function b64(b){return new Promise(function(res){var r=new FileReader();r.onload=function(){res(r.result)};r.readAsDataURL(b)})}
+function d2b(d){var p=d.split(','),u=b8u(p[1]);return new Blob([u],{type:p[0].slice(5,p[0].indexOf(';'))})}
+async function dkey(pw,salt){var m=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:250000,hash:'SHA-256'},m,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function encPack(obj,pw){var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12)),k=await dkey(pw,salt),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(JSON.stringify(obj))));return JSON.stringify({app:'my-diary',v:2,salt:u8b(salt),iv:u8b(iv),data:u8b(ct)})}
+async function decPack(txt,pw){var p=JSON.parse(txt);if(p.app!=='my-diary'||p.v!==2)throw new Error('format');var k=await dkey(pw,b8u(p.salt)),pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b8u(p.iv)},k,b8u(p.data));return JSON.parse(new TextDecoder().decode(pt))}
+async function doBackup(){try{
+ var pw=await askPw('Type your diary password to lock this backup 🔒');if(pw==null)return;
+ if((await hash(pw))!==gs(K.pw)){toast('NOPE!! Wrong password.');return}
+ var o={ls:{},audio:{}};
+ ['diary_pw','diary_hint','diary_entries','diary_name','diary_bg','diary_bgimg'].forEach(function(k){var v=gs(k);if(v!=null)o.ls[k]=v});
+ for(var i=0;i<entries.length;i++){var e=entries[i];if(e.audio){var b=await aGet('a_'+e.id);if(b)o.audio[e.id]=await b64(b)}}
+ var txt=await encPack(o,pw),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='my-diary-LOCKED-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+ toast('🔒 Locked backup saved — only your password opens it!')}catch(x){toast('Couldn’t make the backup.')}}
+async function doRestore(file){try{
+ var txt=await file.text(),pw=await askPw('Enter the password that locked this backup 🔑');if(pw==null)return;
+ var o;try{o=await decPack(txt,pw)}catch(x){toast('Wrong password, or this isn’t a diary backup.');return}
+ var ls=o.ls||{},adopt=(!gs(K.pw)||!entries.length);
+ if(adopt){['diary_pw','diary_hint','diary_name'].forEach(function(k){if(ls[k]!=null)ss(k,ls[k])})}
+ var inc=JSON.parse(ls.diary_entries||'[]'),have={},add=0;entries.forEach(function(e){have[e.id]=1});
+ for(var i=0;i<inc.length;i++){var e=inc[i];if(!have[e.id]){entries.push(e);add++;var d=o.audio&&o.audio[e.id];if(d)await aPut('a_'+e.id,d2b(d))}}
+ persist();PG={};build();toast('📂 Restored '+add+' page(s)!'+(adopt?' Your password is now the one from the backup.':''))}catch(x){toast('Couldn’t restore that file.')}}
 fit();(function(){var s=$('#bgsel'),h='<option value="auto">✨ Auto desk (matches my page)</option>';Object.keys(TH).forEach(function(k){h+='<option value="'+k+'">'+TH[k][7]+' '+k+'</option>'});h+='<option value="photo">🖼️ My own photo</option>';s.innerHTML=h;s.value=bgMode;s.onchange=function(){if(s.value==='photo'&&!bgImg){$('#bgfile').click();s.value=bgMode;return}bgMode=s.value;ss('diary_bg',bgMode);applyBg()};$('#bgfile').onchange=async function(){var fl=this.files[0];if(!fl)return;var d=await shrink(fl,1400);if(!d)return;if(!ss('diary_bgimg',d)){toast('That photo is too big to save — try a smaller one.');return}bgImg=d;bgMode='photo';ss('diary_bg','photo');s.value='photo';curBg=undefined;applyBg()}})();build();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){PG={};build()});
 try{if(typeof claude!=='undefined'&&claude.use)claude.use('dictation').then(function(d){dictObj=d||null;if(d){d.onFinal(function(r){var x=$('#fx');x.value+=(x.value&&x.value.slice(-1)!==' '?' ':'')+r.text});d.onState(function(r){dictOn=r.state==='listening';var b=$('#dictb');if(b)b.textContent=dictOn?'⏹ Stop speaking':'🎤 Speak to type'})}}).catch(function(){dictObj=null})}catch(x){}
