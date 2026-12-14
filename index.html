@@ -500,10 +500,9 @@ function saveFile(f){var a=document.createElement('a');a.href=URL.createObjectUR
 async function doDrive(){try{
  var r=await mkBackup();if(!r)return;
  var f=new File([r.txt],r.name,{type:'application/json'});
- try{
-  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My diary backup'});toast('☁️ Choose Google Drive in the list to save it!');return}
- }catch(e){if(e&&e.name==='AbortError')return}
- saveFile(f);window.open('https://drive.google.com/drive/my-drive','_blank');toast('Backup downloaded — drag it into the Google Drive tab.')
+ saveFile(f);
+ var w=window.open('https://drive.google.com/drive/my-drive','_blank');
+ toast(w?'Backup downloaded — drag it into the Google Drive tab.':'Backup downloaded — now open drive.google.com and upload it.')
 }catch(x){toast('Couldn’t make the backup.')}}
 function doPrint(){
  var nm=gs('diary_name')==null?'Vishnu':gs('diary_name'),s=entries.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
