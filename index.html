@@ -510,7 +510,7 @@ async function doDrive(){try{
 async function doEmail(){try{
  var r=await mkBackup();if(!r)return;
  saveFile(new File([r.txt],r.name,{type:'application/json'}));
- var u='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent('vardhanksvishnu@gmail.com')+'&su='+encodeURIComponent('Diary backup '+r.name.replace('DIARY_BACKUP_','').replace('.json',''))+'&body='+encodeURIComponent('My diary backup is attached: '+r.name);
+ var u='https://mail.google.com/mail/?view=cm&fs=1&to='+encodeURIComponent('vardhanksvishnu@gmail.com')+'&su='+encodeURIComponent('Diary backup '+r.name.replace('DIARY_BACKUP_','').replace('.json',''))+'&body='+encodeURIComponent('My diary backup is attached: ( APP: " https://vixhnu-alt.github.io/Vishnu-diary/ " ) '+r.name);
  var w=window.open(u,'_blank');
  toast(w?'Backup downloaded — attach '+r.name+' in the Gmail tab, then press Send.':'Backup downloaded — open Gmail and attach '+r.name+'.')
 }catch(x){toast('Couldn’t make the backup.')}}
