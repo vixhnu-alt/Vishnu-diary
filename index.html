@@ -497,12 +497,15 @@ async function mkBackup(){
  for(var i=0;i<entries.length;i++){var e=entries[i];if(e.audio){var b=await aGet('a_'+e.id);if(b)o.audio[e.id]=await b64(b)}}
  return{txt:await encPack(o,pw),name:'DIARY_BACKUP_'+new Date().toLocaleDateString('en-GB').replace(/\//g,'-')+'.json'}}
 function saveFile(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+/* Paste your DIARY folder link or ID between the quotes (open the folder in Drive, copy the address bar) */
+var DRIVE_FOLDER='';
 async function doDrive(){try{
  var r=await mkBackup();if(!r)return;
  var f=new File([r.txt],r.name,{type:'application/json'});
  saveFile(f);
- var w=window.open('https://drive.google.com/drive/my-drive','_blank');
- toast(w?'Backup downloaded — drag it into the Google Drive tab.':'Backup downloaded — now open drive.google.com and upload it.')
+ var fid=(DRIVE_FOLDER.match(/[-\w]{15,}/)||[''])[0];
+ var w=window.open(fid?'https://drive.google.com/drive/folders/'+fid:'https://drive.google.com/drive/search?q='+encodeURIComponent('DIARY type:folder'),'_blank');
+ toast(w?'Backup downloaded — drag it into your DIARY folder.':'Backup downloaded — now open drive.google.com and upload it.')
 }catch(x){toast('Couldn’t make the backup.')}}
 async function doEmail(){try{
  var r=await mkBackup();if(!r)return;
