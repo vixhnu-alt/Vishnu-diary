@@ -231,13 +231,13 @@ function coverHTML(){
  var has=!!gs(K.pw);
  return '<div class="cover face" style="position:absolute;inset:0"><div class="stk s1">🦖</div><div class="stk s2">🛹</div><div class="stk s3">⚡</div><div class="stk s4">👾</div><div class="stk s5">🍕</div><div class="stamp">TOP SECRET</div><div class="frame"><h1>MY SUPER SECRET DIARY!!</h1><div class="sub">'+(has?'KEEP OUT!! (yes, you 👀)':'invent a super secret password!')+'</div>'+
  (has?'<input type="password" id="pw" placeholder="secret password…" autocomplete="off"><button class="gbtn" data-a="unlock">LET ME IN!</button><br><button class="link" data-a="hint">ugh, I forgot… gimme a hint</button>'
- :'<input type="password" id="pw" placeholder="invent a password" autocomplete="off"><input id="pw2" placeholder="hint (so you don’t forget, dummy)" autocomplete="off"><button class="gbtn" data-a="create">LOCK IT UP!</button><br><button class="link" data-a="restore">📂 I have a backup file — restore it</button>')+
+ :'<input type="password" id="pw" placeholder="invent a password" autocomplete="off"><input id="pw0" placeholder="what’s your name?" autocomplete="off" maxlength="24"><input id="pw2" placeholder="hint (so you don’t forget, dummy)" autocomplete="off"><button class="gbtn" data-a="create">LOCK IT UP!</button><br><button class="link" data-a="restore">📂 I have a backup file — restore it</button>')+
   '<div class="msg" id="msg"></div></div></div>';
 }
 function pageHTML(p,i){
  var side=i%2?'L':'R',pstyle='',T=null,D=null;
  if(p.t==='e'){D=p.e.design||autoD(p.e);T=TH[D.theme]||TH.sunny;pstyle=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"'}
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0">Vishnu</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span contenteditable="true" spellcheck="false" oninput="try{localStorage.setItem(\'diary_name\',this.textContent.slice(0,24))}catch(e){}" style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0;outline:none">'+esc(gs('diary_name')||'')+'</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  var inner='';
  if(p.t==='e'){var e=p.e;
   inner='<div class="dt">'+esc(fmt(e.date))+'</div><div class="mood">'+esc(e.mood||'')+'</div><h2>'+esc(e.title||'Untitled')+'</h2><div class="tx">'+esc(e.text)+'</div>'+
@@ -317,7 +317,7 @@ document.addEventListener('click',async function(ev){
  var a=t.dataset.a,msg=$('#msg');
  if(a==='create'){
   var p=$('#pw').value;if(p.length<3){msg.textContent='Use at least 3 characters.';return}
-  ss(K.pw,await hash(p));ss(K.hint,$('#pw2').value||'');unlock();
+  ss(K.pw,await hash(p));ss(K.hint,$('#pw2').value||'');ss('diary_name',($('#pw0').value||'').trim().slice(0,24));unlock();
  }else if(a==='unlock'){
   var ok=(await hash($('#pw').value))===gs(K.pw);
   if(ok)unlock();else{msg.textContent='NOPE!! 🚨 Wrong password, snooper!';$('#pw').value=''}
@@ -438,7 +438,7 @@ function paginate(e){
  zi.innerHTML='';PG[e.id]={k:key,v:out};return out}
 function pageHTML(p,i){
  var side=i%2?'L':'R';
- if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0">Vishnu</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
+ if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span contenteditable="true" spellcheck="false" oninput="try{localStorage.setItem(\'diary_name\',this.textContent.slice(0,24))}catch(e){}" style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0;outline:none">'+esc(gs('diary_name')||'')+'</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  if(p.t==='new')return '<div class="face page '+side+'"><div class="in"><div class="newp" style="margin:auto">Blank page!! Go wild ✏️💥<br><button class="big" data-a="new">✎ Write today’s entry</button><br><button class="big" data-a="read" style="background:#e9dcc0;color:#5a1f31;font-size:20px">📖 Read the diary</button></div></div></div>';
  var e=p.e,c=p.c,first=p.k===0,D=e.design||autoD(e),T=TH[D.theme]||TH.sunny,s=D.stickers||[];
  var st=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"';
