@@ -164,7 +164,7 @@ h2{color:var(--tc,#2a62d6);text-decoration-color:var(--acc,#ff3d6e)}
 </head>
 <body>
 <div class="face page R" id="mz" style="position:fixed;left:-3000px;top:0;right:auto;bottom:auto;width:440px;height:560px;visibility:hidden;pointer-events:none"><div class="in"></div></div><div id="bg"></div><div id="deco"></div><div id="holder"><div id="stage"><div id="book"></div></div></div>
-<div id="nav" class="hide"><button data-a="prev">‹ Prev</button><button data-a="new">✎ Write</button><button data-a="read">📖 Read</button><button data-a="lock">🔒 Lock</button><button data-a="backup">💾 Backup</button><button data-a="restore">📂 Restore</button><select id="bgsel" title="Desk background"></select><button data-a="bgphoto" title="Use my own photo as the desk">📷</button><input type="file" id="bgfile" accept="image/*" hidden><span id="ind"></span><button data-a="next">Next ›</button></div>
+<div id="nav" class="hide"><button data-a="prev">‹ Prev</button><button data-a="new">✎ Write</button><button data-a="read">📖 Read</button><button data-a="lock">🔒 Lock</button><button data-a="menu" title="More options">⋮</button><select id="bgsel" title="Desk background"></select><button data-a="bgphoto" title="Use my own photo as the desk">📷</button><input type="file" id="bgfile" accept="image/*" hidden><span id="ind"></span><button data-a="next">Next ›</button></div>
 
 <div id="modal"><div class="card">
 <h3 id="mt">Today’s page</h3>
@@ -326,6 +326,8 @@ document.addEventListener('click',async function(ev){
  else if(a==='prev')go(f-1);
  else if(a==='new')openModal();
  else if(a==='bgphoto')$('#bgfile').click();
+ else if(a==='drive')doDrive();
+ else if(a==='print')doPrint();
  else if(a==='backup')doBackup();
  else if(a==='restore')$('#rfile').click();
  else if(a==='rec')toggleRec();
@@ -483,6 +485,29 @@ async function doRestore(file){try{
  var ls=o.ls||{},adopt=(!gs(K.pw)||!entries.length);
  if(adopt){['diary_pw','diary_hint','diary_name'].forEach(function(k){if(ls[k]!=null)ss(k,ls[k])})}
  var inc=JSON.parse(ls.diary_entries||'[]'),have={},add=0;entries.forEach(function(e){have[e.id]=1});
+ document.body.insertAdjacentHTML('beforeend','<style>#mnu{position:fixed;display:none;z-index:60;background:#fffef5;border:3px solid #222;border-radius:14px;box-shadow:4px 4px 0 #222;padding:6px;min-width:190px;flex-direction:column;gap:2px}#mnu.on{display:flex}#mnu button{font-family:"Patrick Hand",cursive;font-size:17px;font-weight:700;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;color:#222}#mnu button:hover{background:#ffe14d}#pr{display:none}@media print{body>*:not(#pr){display:none!important}#pr{display:block!important}html,body{overflow:visible!important;height:auto!important;background:#fff!important;display:block!important}}</style><div id="mnu"><button data-a="drive">☁️ Save to Google Drive</button><button data-a="backup">💾 Download backup</button><button data-a="restore">📂 Restore backup</button><button data-a="print">🖨️ Print my diary</button></div><div id="pr"></div>');
+document.addEventListener('click',function(ev){var m=$('#mnu'),t=ev.target.closest('[data-a]');if(t&&t.dataset.a==='menu'){var r=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-200,r.left-70))+'px';m.style.bottom=(innerHeight-r.top+8)+'px';m.classList.toggle('on')}else m.classList.remove('on')});
+async function mkBackup(){
+ var pw=await askPw('Type your diary password to lock this backup 🔒');if(pw==null)return null;
+ if((await hash(pw))!==gs(K.pw)){toast('NOPE!! Wrong password.');return null}
+ var o={ls:{},audio:{}};
+ ['diary_pw','diary_hint','diary_entries','diary_name','diary_bg','diary_bgimg'].forEach(function(k){var v=gs(k);if(v!=null)o.ls[k]=v});
+ for(var i=0;i<entries.length;i++){var e=entries[i];if(e.audio){var b=await aGet('a_'+e.id);if(b)o.audio[e.id]=await b64(b)}}
+ return{txt:await encPack(o,pw),name:'my-diary-LOCKED-'+new Date().toISOString().slice(0,10)+'.json'}}
+function saveFile(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
+async function doDrive(){try{
+ var r=await mkBackup();if(!r)return;
+ var f=new File([r.txt],r.name,{type:'application/json'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'My diary backup'});toast('☁️ Choose Google Drive in the list to save it!');return}
+ }catch(e){if(e&&e.name==='AbortError')return}
+ saveFile(f);window.open('https://drive.google.com/drive/my-drive','_blank');toast('Backup downloaded — drag it into the Google Drive tab.')
+}catch(x){toast('Couldn’t make the backup.')}}
+function doPrint(){
+ var nm=gs('diary_name')==null?'Vishnu':gs('diary_name'),s=entries.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
+ var h='<h1 style="font-family:Georgia,serif;text-align:center;color:#000">'+esc(nm?nm+'’s Diary':'My Diary')+'</h1>';
+ s.forEach(function(e){h+='<section style="margin:0 0 22px;font-family:Georgia,serif;color:#000"><div style="font-size:13px;color:#555">'+esc(fmt(e.date))+' '+esc(e.mood||'')+'</div><h2 style="margin:2px 0 6px">'+esc(e.title||'Untitled')+'</h2><div style="white-space:pre-wrap;line-height:1.6;font-size:15px">'+esc(e.text)+'</div>'+(e.photos||[]).map(function(p){return '<img src="'+p+'" style="max-width:48%;max-height:240px;margin:8px 8px 0 0;border:1px solid #ccc">'}).join('')+'</section>'});
+ $('#pr').innerHTML=h;setTimeout(function(){window.print()},300)}
  for(var i=0;i<inc.length;i++){var e=inc[i];if(!have[e.id]){entries.push(e);add++;var d=o.audio&&o.audio[e.id];if(d)await aPut('a_'+e.id,d2b(d))}}
  persist();PG={};build();toast('📂 Restored '+add+' page(s)!'+(adopt?' Your password is now the one from the backup.':''))}catch(x){toast('Couldn’t restore that file.')}}
 fit();(function(){var s=$('#bgsel'),h='<option value="auto">✨ Auto desk (matches my page)</option>';Object.keys(TH).forEach(function(k){h+='<option value="'+k+'">'+TH[k][7]+' '+k+'</option>'});h+='<option value="photo">🖼️ My own photo</option>';s.innerHTML=h;s.value=bgMode;s.onchange=function(){if(s.value==='photo'&&!bgImg){$('#bgfile').click();s.value=bgMode;return}bgMode=s.value;ss('diary_bg',bgMode);applyBg()};$('#bgfile').onchange=async function(){var fl=this.files[0];if(!fl)return;var d=await shrink(fl,1400);if(!d)return;if(!ss('diary_bgimg',d)){toast('That photo is too big to save — try a smaller one.');return}bgImg=d;bgMode='photo';ss('diary_bg','photo');s.value='photo';curBg=undefined;applyBg()}})();build();
