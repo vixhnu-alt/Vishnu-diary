@@ -477,7 +477,7 @@ async function doBackup(){try{
  var o={ls:{},audio:{}};
  ['diary_pw','diary_hint','diary_entries','diary_name','diary_bg','diary_bgimg'].forEach(function(k){var v=gs(k);if(v!=null)o.ls[k]=v});
  for(var i=0;i<entries.length;i++){var e=entries[i];if(e.audio){var b=await aGet('a_'+e.id);if(b)o.audio[e.id]=await b64(b)}}
- var txt=await encPack(o,pw),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='my-diary-LOCKED-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();
+ var txt=await encPack(o,pw),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'}));a.download='DIARY_BACKUP_'+new Date().toLocaleDateString('en-GB').replace(/\//g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();
  toast('🔒 Locked backup saved — only your password opens it!')}catch(x){toast('Couldn’t make the backup.')}}
 async function doRestore(file){try{
  var txt=await file.text(),pw=await askPw('Enter the password that locked this backup 🔑');if(pw==null)return;
@@ -485,6 +485,8 @@ async function doRestore(file){try{
  var ls=o.ls||{},adopt=(!gs(K.pw)||!entries.length);
  if(adopt){['diary_pw','diary_hint','diary_name'].forEach(function(k){if(ls[k]!=null)ss(k,ls[k])})}
  var inc=JSON.parse(ls.diary_entries||'[]'),have={},add=0;entries.forEach(function(e){have[e.id]=1});
+ for(var i=0;i<inc.length;i++){var e=inc[i];if(!have[e.id]){entries.push(e);add++;var d=o.audio&&o.audio[e.id];if(d)await aPut('a_'+e.id,d2b(d))}}
+ persist();PG={};build();toast('📂 Restored '+add+' page(s)!'+(adopt?' Your password is now the one from the backup.':''))}catch(x){toast('Couldn’t restore that file.')}}
  document.body.insertAdjacentHTML('beforeend','<style>#mnu{position:fixed;display:none;z-index:60;background:#fffef5;border:3px solid #222;border-radius:14px;box-shadow:4px 4px 0 #222;padding:6px;min-width:190px;flex-direction:column;gap:2px}#mnu.on{display:flex}#mnu button{font-family:"Patrick Hand",cursive;font-size:17px;font-weight:700;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;color:#222}#mnu button:hover{background:#ffe14d}#pr{display:none}@media print{body>*:not(#pr){display:none!important}#pr{display:block!important}html,body{overflow:visible!important;height:auto!important;background:#fff!important;display:block!important}}</style><div id="mnu"><button data-a="drive">☁️ Save to Google Drive</button><button data-a="backup">💾 Download backup</button><button data-a="restore">📂 Restore backup</button><button data-a="print">🖨️ Print my diary</button></div><div id="pr"></div>');
 document.addEventListener('click',function(ev){var m=$('#mnu'),t=ev.target.closest('[data-a]');if(t&&t.dataset.a==='menu'){var r=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-200,r.left-70))+'px';m.style.bottom=(innerHeight-r.top+8)+'px';m.classList.toggle('on')}else m.classList.remove('on')});
 async function mkBackup(){
@@ -493,7 +495,7 @@ async function mkBackup(){
  var o={ls:{},audio:{}};
  ['diary_pw','diary_hint','diary_entries','diary_name','diary_bg','diary_bgimg'].forEach(function(k){var v=gs(k);if(v!=null)o.ls[k]=v});
  for(var i=0;i<entries.length;i++){var e=entries[i];if(e.audio){var b=await aGet('a_'+e.id);if(b)o.audio[e.id]=await b64(b)}}
- return{txt:await encPack(o,pw),name:'my-diary-LOCKED-'+new Date().toISOString().slice(0,10)+'.json'}}
+ return{txt:await encPack(o,pw),name:'DIARY_BACKUP_'+new Date().toLocaleDateString('en-GB').replace(/\//g,'-')+'.json'}}
 function saveFile(f){var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()}
 async function doDrive(){try{
  var r=await mkBackup();if(!r)return;
@@ -508,8 +510,6 @@ function doPrint(){
  var h='<h1 style="font-family:Georgia,serif;text-align:center;color:#000">'+esc(nm?nm+'’s Diary':'My Diary')+'</h1>';
  s.forEach(function(e){h+='<section style="margin:0 0 22px;font-family:Georgia,serif;color:#000"><div style="font-size:13px;color:#555">'+esc(fmt(e.date))+' '+esc(e.mood||'')+'</div><h2 style="margin:2px 0 6px">'+esc(e.title||'Untitled')+'</h2><div style="white-space:pre-wrap;line-height:1.6;font-size:15px">'+esc(e.text)+'</div>'+(e.photos||[]).map(function(p){return '<img src="'+p+'" style="max-width:48%;max-height:240px;margin:8px 8px 0 0;border:1px solid #ccc">'}).join('')+'</section>'});
  $('#pr').innerHTML=h;setTimeout(function(){window.print()},300)}
- for(var i=0;i<inc.length;i++){var e=inc[i];if(!have[e.id]){entries.push(e);add++;var d=o.audio&&o.audio[e.id];if(d)await aPut('a_'+e.id,d2b(d))}}
- persist();PG={};build();toast('📂 Restored '+add+' page(s)!'+(adopt?' Your password is now the one from the backup.':''))}catch(x){toast('Couldn’t restore that file.')}}
 fit();(function(){var s=$('#bgsel'),h='<option value="auto">✨ Auto desk (matches my page)</option>';Object.keys(TH).forEach(function(k){h+='<option value="'+k+'">'+TH[k][7]+' '+k+'</option>'});h+='<option value="photo">🖼️ My own photo</option>';s.innerHTML=h;s.value=bgMode;s.onchange=function(){if(s.value==='photo'&&!bgImg){$('#bgfile').click();s.value=bgMode;return}bgMode=s.value;ss('diary_bg',bgMode);applyBg()};$('#bgfile').onchange=async function(){var fl=this.files[0];if(!fl)return;var d=await shrink(fl,1400);if(!d)return;if(!ss('diary_bgimg',d)){toast('That photo is too big to save — try a smaller one.');return}bgImg=d;bgMode='photo';ss('diary_bg','photo');s.value='photo';curBg=undefined;applyBg()}})();build();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){PG={};build()});
 try{if(typeof claude!=='undefined'&&claude.use)claude.use('dictation').then(function(d){dictObj=d||null;if(d){d.onFinal(function(r){var x=$('#fx');x.value+=(x.value&&x.value.slice(-1)!==' '?' ':'')+r.text});d.onState(function(r){dictOn=r.state==='listening';var b=$('#dictb');if(b)b.textContent=dictOn?'⏹ Stop speaking':'🎤 Speak to type'})}}).catch(function(){dictObj=null})}catch(x){}
