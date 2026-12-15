@@ -1,98 +1,225 @@
 <!DOCTYPE html>
-<html lang="en"> 
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>My Secret Diary</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
-:root{--gold:#e7c36f;--ink:#3b2a20;--paper:#fbf4e2;--wine:#5a1f31;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:'Patrick Hand','Comic Sans MS',cursive;color:#222;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
-#holder{position:relative;z-index:1}
-#stage{width:880px;height:560px;perspective:2400px;transform-origin:top left;position:absolute;left:0;top:0}
-#book{position:relative;width:100%;height:100%;transition:transform 1s cubic-bezier(.6,.05,.3,1)}
-.leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;transition:transform 1.1s cubic-bezier(.6,.05,.3,1)}
-.leaf.fl{transform:rotateY(-180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.face.back{transform:rotateY(180deg)}
-.page{background:var(--paper) repeating-linear-gradient(0deg,transparent 0 33px,#0000 33px);box-shadow:0 8px 30px #0008}
-.page.R,.page.L{background-color:var(--paper,#fffef5);background-image:linear-gradient(90deg,transparent 54px,var(--acc,#f0556a) 54px 56px,transparent 56px);color:var(--ink,#222)}
-.page.R{border-radius:3px 12px 12px 3px;box-shadow:inset 16px 0 14px -12px #0005,0 6px 0 #0002}
-.page.L{border-radius:12px 3px 3px 12px;box-shadow:inset -16px 0 14px -12px #0005,0 6px 0 #0002}
-.page.R:after,.page.L:after{content:"";position:absolute;top:0;bottom:0;width:18px;background:radial-gradient(circle,#5b4a3a 0 5px,#0000 6px) 0 8px/18px 56px}
-.page.R:after{left:10px}.page.L:after{right:10px}
-.page.R:before,.page.L:before{content:"";position:absolute;bottom:0;width:34px;height:34px;z-index:2}
-.page.R:before{right:0;background:linear-gradient(135deg,transparent 50%,#ffd93d 50%);box-shadow:-2px -2px 3px #0002}
-.page.L:before{left:0;background:linear-gradient(225deg,transparent 50%,#ff9ec7 50%)}
-.in,.L .in{position:absolute;inset:26px 70px 56px 74px;padding:10px 10px 6px;overflow:hidden;display:flex;flex-direction:column}
-.in>*{flex-shrink:0}
-.pn{position:absolute;bottom:14px;font-size:12px;font-family:'Permanent Marker';opacity:.6;color:var(--ink,#222)}.R .pn{right:28px}.L .pn{left:28px}
-.dt{font-style:normal;font-weight:700;font-size:15px;color:#222;background:var(--hl,#ffe14d);padding:2px 10px;transform:rotate(-2deg);align-self:flex-start;border:2px solid #222;border-radius:4px;margin-bottom:4px}
-.dt.sm{font-size:12px;padding:1px 8px}
-h2{font-family:'Permanent Marker',cursive;font-size:25px;color:var(--tc,#2a62d6);transform:rotate(-1deg);margin:4px 0 6px;font-weight:400;text-decoration:underline wavy var(--acc,#ff3d6e);text-decoration-thickness:2px;text-underline-offset:6px}
-.tx{font-family:'Patrick Hand',cursive;font-size:20px;line-height:30px;white-space:pre-wrap;color:var(--ink,#222);background:repeating-linear-gradient(0deg,transparent 0 29px,var(--line,#8ec5f0) 29px 30px);min-height:0;word-break:break-word}
-.tx::first-letter{font-family:'Permanent Marker';font-size:30px;color:var(--acc,#ff3d6e)}
-.ph{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;padding:10px 8px}
-.pic{position:relative;display:inline-block;transform:rotate(-3deg)}.pic:nth-child(2n){transform:rotate(3deg)}
-.pic:before{content:"";position:absolute;top:-8px;left:50%;width:46px;height:16px;margin-left:-23px;background:var(--acc,#ff6fa8);transform:rotate(-5deg);z-index:2}
-.pic:nth-child(2n):before{background:var(--hl,#5ee0a0);transform:rotate(5deg)}
-.ph img{width:112px;height:112px;object-fit:cover;border:6px solid #fff;border-bottom:22px solid #fff;box-shadow:2px 3px 0 #222;cursor:zoom-in;outline:2px solid #222}
-.acts{position:absolute;left:74px;bottom:14px;margin:0;padding:0;display:flex;gap:6px;z-index:3}
-.acts button,.ghost{font-family:'Patrick Hand';font-size:14px;color:#222;background:#fff;border:2px solid #222;box-shadow:2px 2px 0 #222;border-radius:8px;padding:3px 12px;cursor:pointer}
-.row .ghost{font-size:15px;padding:6px 12px}
-.cover{background:#19b5d6 radial-gradient(#0002 2px,transparent 3px) 0 0/14px 14px;border-radius:4px 14px 14px 4px;box-shadow:0 0 0 3px #222,0 8px 0 #0004;color:#222;display:flex;align-items:center;justify-content:center;text-align:center}
-.cover:after{content:"";position:absolute;left:0;top:0;bottom:0;width:24px;background:#ff4f87;border-right:3px solid #222}
-.frame{position:relative;background:#fffbe6;border:3px solid #222;outline:none;border-radius:6px;transform:rotate(-2deg);box-shadow:5px 5px 0 #222;padding:24px 18px 18px;width:76%;z-index:2;color:#222}
-.frame:before{content:"";position:absolute;top:-14px;left:50%;width:90px;height:24px;margin-left:-45px;background:#ff6fa8cc;transform:rotate(3deg)}
-.cover h1{font-family:'Permanent Marker',cursive;font-size:30px;line-height:1.05;color:#ff3d6e;text-shadow:2px 2px 0 #222;margin:0 0 6px;font-weight:400}
-.sub{font-style:normal;font-size:17px;color:#222;opacity:1;margin-bottom:10px}
-.cover input{width:100%;margin:5px 0;padding:10px 12px;background:#fff;color:#222;border:2px solid #222;border-radius:8px;font-family:'Patrick Hand';font-size:18px;text-align:center;outline:none}
-.cover input::placeholder{color:#888}
-.gbtn{margin-top:8px;background:#ffd93d;color:#222;border:3px solid #222;box-shadow:3px 3px 0 #222;font-family:'Permanent Marker';font-weight:400;font-size:18px;border-radius:10px;padding:8px 22px;cursor:pointer}
-.msg{min-height:20px;margin-top:8px;color:#d6002f;font-weight:700;font-size:16px}
-.link{background:none;border:none;color:#2a62d6;font-family:'Patrick Hand';font-size:15px;text-decoration:underline;cursor:pointer;margin-top:8px}
-.stk{position:absolute;font-size:46px;z-index:3;filter:drop-shadow(2px 2px 0 #222);animation:bob 2.4s ease-in-out infinite}
-@keyframes bob{50%{translate:0 -7px}}
-.s1{top:12px;right:20px;transform:rotate(14deg);font-size:58px}.s2{bottom:16px;left:44px;transform:rotate(-18deg);animation-delay:-.6s}.s3{top:20px;left:44px;transform:rotate(-12deg);animation-delay:-1s}.s4{bottom:16px;right:24px;transform:rotate(10deg);font-size:52px;animation-delay:-1.6s}.s5{bottom:10px;left:46%;transform:rotate(6deg);font-size:40px;animation-delay:-2s}
-.stamp{position:absolute;bottom:70px;right:14px;border:3px solid #d6002f;color:#d6002f;font-family:'Permanent Marker';padding:2px 8px;transform:rotate(-14deg);font-size:17px;z-index:3;background:#fffbe6cc}
-.endp{background:#ffe86b radial-gradient(#ff6fa8 3px,transparent 4px) 0 0/34px 34px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:'Permanent Marker',cursive;font-size:24px;color:#222;border-radius:12px 3px 3px 12px}
-.endp div{background:#fff;padding:26px 30px;border:3px solid #222;box-shadow:4px 4px 0 #222;transform:rotate(2deg);border-radius:6px}
-.newp{align-items:center;justify-content:center;text-align:center;font-family:'Permanent Marker',cursive;color:#2a62d6;font-size:26px}
-.big{font-family:'Permanent Marker',cursive;font-size:20px;background:#ff3d6e;color:#fff;border:3px solid #222;box-shadow:4px 4px 0 #222;border-radius:12px;font-weight:400;padding:10px 26px;cursor:pointer;margin-top:12px}
-#nav{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;display:flex;justify-content:center;gap:10px;align-items:center;color:#222;font-size:14px;transition:opacity .5s;flex-wrap:wrap;padding:0 8px}
-#nav button{background:#fff;color:#222;border:3px solid #222;box-shadow:3px 3px 0 #222;font-family:'Patrick Hand';font-weight:700;font-size:16px;border-radius:12px;padding:6px 12px;cursor:pointer}
-.hide{opacity:0;pointer-events:none}
-#modal,#lb{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px}
-#modal.on,#lb.on{display:flex}
-#lb img{max-width:100%;max-height:100%;border:8px solid #fff;border-radius:3px}
-.card{background:#fffef5;width:min(460px,100%);max-height:100%;overflow:auto;border:4px solid #222;box-shadow:6px 6px 0 #222;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px;font-family:'Patrick Hand'}
-.card h3{margin:0;font-size:22px;font-family:'Permanent Marker';color:#ff3d6e;font-weight:400}
-.card input,.card textarea{font-family:'Patrick Hand';font-size:16px;padding:8px 10px;border:2px solid #222;border-radius:8px;background:#fffdf6;color:var(--ink);width:100%}
-.card textarea{font-size:20px;height:170px;resize:vertical}
-.row{display:flex;gap:8px;align-items:center}
-.thumbs{display:flex;gap:6px;flex-wrap:wrap}.thumbs img{width:58px;height:58px;object-fit:cover;border-radius:4px;cursor:pointer}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));background:#222;color:#ffe14d;padding:8px 16px;border-radius:20px;font-size:13px;z-index:100;display:none}
-@keyframes wob{0%,100%{transform:rotate(8deg)}50%{transform:rotate(20deg) scale(1.12)}}
-.mood{animation:wob 2.2s ease-in-out infinite}
-html{background:#222}body{background:transparent!important}
-#bg{position:fixed;inset:0;z-index:-1;transition:opacity .35s}
-#deco{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));left:14px;font-size:28px;letter-spacing:22px;transform:rotate(-3deg);pointer-events:none;white-space:nowrap;transition:opacity .35s}
-#bgsel{font-family:'Patrick Hand';font-size:15px;font-weight:700;border:3px solid #222;border-radius:12px;padding:5px 8px;box-shadow:3px 3px 0 #222;background:#fff;color:#222;max-width:170px}
-.bd{position:absolute;top:5px;left:74px;right:40px;height:20px;overflow:hidden;white-space:nowrap;font-size:13px;opacity:.85;letter-spacing:4px;pointer-events:none}
-.L .bd{right:66px}
-.st{position:absolute;pointer-events:none;filter:drop-shadow(2px 2px 0 #222);z-index:1}
-.sc{position:absolute;bottom:18px;left:84px;font-family:'Permanent Marker';font-size:16px;color:var(--acc,#ff3d6e);transform:rotate(-4deg);pointer-events:none}
-.vn{font-family:'Patrick Hand';font-size:15px;font-weight:700;border:2px solid #222;background:#fff;color:#222;border-radius:20px;padding:3px 12px;box-shadow:2px 2px 0 #222;cursor:pointer;align-self:flex-start;margin:2px 0 6px}
-.stp{position:absolute;right:0;top:34px;bottom:56px;width:70px;display:flex;flex-direction:column;align-items:center;justify-content:space-around;pointer-events:none}
-.L .stp{padding-right:28px}
-.stp .mood{position:static;font-size:34px}
-.stp .st{position:static;font-size:30px;filter:drop-shadow(2px 2px 0 #222)}
-.stp .st:nth-child(odd){transform:rotate(-10deg)}.stp .st:nth-child(even){transform:rotate(10deg)}
-.stp .sc{position:static;font-size:13px;text-align:center;line-height:1.05;max-width:62px;word-break:break-word}
-.L .stp .sc{max-width:40px;font-size:12px}
+:root {
+  --gold: #e7c36f;
+  --ink: #222222;
+  --paper: #fffef5;
+  --wine: #5a1f31;
+  --acc: #ff3d6e;
+  --hl: #ffe14d;
+  --tc: #2a62d6;
+  --line: #8ec5f0;
+  --btn-bg: #ffe14d;
+  --btn-fg: #18181b;
+  --bdr: #222222;
+  --shd: rgba(0, 0, 0, 0.22);
+  --sel-bg: #ff3d6e;
+  --sel-fg: #ffffff;
+  --font-body: 'Patrick Hand', 'Comic Sans MS', cursive;
+  --font-head: 'Permanent Marker', cursive;
+  --font-dt: 'Patrick Hand', cursive;
+  --ls: 0.2px;
+  --lh: 30px;
+  --fw: 400;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); background: #222; }
+* { box-sizing: border-box; }
+*::selection { background: var(--sel-bg); color: var(--sel-fg); }
+*:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+html, body { height: 100%; margin: 0; }
+body {
+  font-family: var(--font-body);
+  color: var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+}
+#bg { position: fixed; inset: 0; z-index: -2; transition: opacity 0.35s ease, background 0.4s ease; }
+#deco {
+  position: fixed;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  left: 14px;
+  font-size: 28px;
+  letter-spacing: 22px;
+  transform: rotate(-3deg);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: -1;
+  transition: opacity 0.35s ease;
+}
+#holder { position: relative; z-index: 1; }
+#stage { width: 880px; height: 560px; perspective: 2400px; transform-origin: top left; position: absolute; left: 0; top: 0; }
+#book { position: relative; width: 100%; height: 100%; transition: transform 1s cubic-bezier(0.6, 0.05, 0.3, 1); }
+.leaf { position: absolute; left: 50%; top: 0; width: 50%; height: 100%; transform-origin: left center; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(0.6, 0.05, 0.3, 1); }
+.leaf.fl { transform: rotateY(-180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.face.back { transform: rotateY(180deg); }
+
+.page.R, .page.L {
+  background-color: var(--paper);
+  background-image: linear-gradient(90deg, transparent 54px, var(--acc) 54px 56px, transparent 56px);
+  color: var(--ink);
+  font-family: var(--font-body);
+  letter-spacing: var(--ls);
+  font-weight: var(--fw);
+}
+.page.R { border-radius: 3px 12px 12px 3px; box-shadow: inset 16px 0 14px -12px var(--shd), 0 8px 24px var(--shd); }
+.page.L { border-radius: 12px 3px 3px 12px; box-shadow: inset -16px 0 14px -12px var(--shd), 0 8px 24px var(--shd); }
+.page.R:after, .page.L:after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 18px;
+  background: radial-gradient(circle, var(--bdr) 0 4.5px, transparent 5.5px) 0 8px / 18px 56px;
+  opacity: 0.55;
+}
+.page.R:after { left: 10px; }
+.page.L:after { right: 10px; }
+.page.R:before, .page.L:before { content: ""; position: absolute; bottom: 0; width: 34px; height: 34px; z-index: 2; }
+.page.R:before { right: 0; background: linear-gradient(135deg, transparent 50%, var(--hl) 50%); box-shadow: -2px -2px 3px var(--shd); }
+.page.L:before { left: 0; background: linear-gradient(225deg, transparent 50%, var(--acc) 50%); opacity: 0.7; }
+
+.in, .L .in { position: absolute; inset: 26px 70px 56px 74px; padding: 10px 10px 6px; overflow: hidden; display: flex; flex-direction: column; }
+.in > * { flex-shrink: 0; }
+.pn { position: absolute; bottom: 14px; font-size: 12px; font-family: var(--font-head); opacity: 0.65; color: var(--ink); }
+.R .pn { right: 28px; }
+.L .pn { left: 28px; }
+
+.dt {
+  font-family: var(--font-dt);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--btn-fg);
+  background: var(--hl);
+  padding: 2px 10px;
+  transform: rotate(-1.5deg);
+  align-self: flex-start;
+  border: 2px solid var(--bdr);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  box-shadow: 2px 2px 0 var(--shd);
+}
+.dt.sm { font-size: 12px; padding: 1px 8px; }
+h2 {
+  font-family: var(--font-head);
+  font-size: 24px;
+  color: var(--tc);
+  transform: rotate(-0.8deg);
+  margin: 4px 0 6px;
+  font-weight: 700;
+  text-decoration: underline wavy var(--acc);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.tx {
+  font-family: var(--font-body);
+  font-size: 19px;
+  line-height: var(--lh);
+  letter-spacing: var(--ls);
+  font-weight: var(--fw);
+  white-space: pre-wrap;
+  color: var(--ink);
+  background: repeating-linear-gradient(0deg, transparent 0 29px, var(--line) 29px 30px);
+  min-height: 0;
+  word-break: break-word;
+}
+.tx::first-letter { font-family: var(--font-head); font-size: 29px; color: var(--acc); font-weight: 700; }
+
+.ph { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; padding: 10px 8px; }
+.pic { position: relative; display: inline-block; transform: rotate(-3deg); }
+.pic:nth-child(2n) { transform: rotate(3deg); }
+.pic:before { content: ""; position: absolute; top: -8px; left: 50%; width: 46px; height: 16px; margin-left: -23px; background: var(--acc); transform: rotate(-5deg); z-index: 2; }
+.pic:nth-child(2n):before { background: var(--hl); transform: rotate(5deg); }
+.ph img { width: 112px; height: 112px; object-fit: cover; border: 6px solid var(--paper); border-bottom: 22px solid var(--paper); box-shadow: 2px 3px 0 var(--bdr); cursor: zoom-in; outline: 2px solid var(--bdr); }
+
+.acts { position: absolute; left: 74px; bottom: 14px; margin: 0; padding: 0; display: flex; gap: 6px; z-index: 3; }
+.acts button, .ghost {
+  font-family: var(--font-dt);
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 2px solid var(--bdr);
+  box-shadow: 2px 2px 0 var(--bdr);
+  border-radius: 8px;
+  padding: 3px 12px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease, background 0.15s ease;
+}
+.acts button:hover, .ghost:hover { filter: brightness(0.95); transform: translateY(-1px); }
+.row .ghost { font-size: 15px; padding: 6px 12px; }
+
+.cover { background: #19b5d6 radial-gradient(#0002 2px, transparent 3px) 0 0 / 14px 14px; border-radius: 4px 14px 14px 4px; box-shadow: 0 0 0 3px #222, 0 8px 0 #0004; color: #222; display: flex; align-items: center; justify-content: center; text-align: center; }
+.cover:after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 24px; background: #ff4f87; border-right: 3px solid #222; }
+.frame { position: relative; background: #fffbe6; border: 3px solid #222; outline: none; border-radius: 6px; transform: rotate(-2deg); box-shadow: 5px 5px 0 #222; padding: 24px 18px 18px; width: 76%; z-index: 2; color: #222; }
+.frame:before { content: ""; position: absolute; top: -14px; left: 50%; width: 90px; height: 24px; margin-left: -45px; background: #ff6fa8cc; transform: rotate(3deg); }
+.cover h1 { font-family: 'Permanent Marker', cursive; font-size: 30px; line-height: 1.05; color: #ff3d6e; text-shadow: 2px 2px 0 #222; margin: 0 0 6px; font-weight: 400; }
+.sub { font-style: normal; font-size: 17px; color: #222; opacity: 1; margin-bottom: 10px; }
+.cover input { width: 100%; margin: 5px 0; padding: 10px 12px; background: #fff; color: #222; border: 2px solid #222; border-radius: 8px; font-family: 'Patrick Hand'; font-size: 18px; text-align: center; outline: none; }
+.cover input::placeholder { color: #888; }
+.gbtn { margin-top: 8px; background: #ffd93d; color: #222; border: 3px solid #222; box-shadow: 3px 3px 0 #222; font-family: 'Permanent Marker'; font-weight: 400; font-size: 18px; border-radius: 10px; padding: 8px 22px; cursor: pointer; }
+.msg { min-height: 20px; margin-top: 8px; color: #d6002f; font-weight: 700; font-size: 16px; }
+.link { background: none; border: none; color: #2a62d6; font-family: 'Patrick Hand'; font-size: 15px; text-decoration: underline; cursor: pointer; margin-top: 8px; }
+.stk { position: absolute; font-size: 46px; z-index: 3; filter: drop-shadow(2px 2px 0 #222); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { translate: 0 -7px; } }
+.s1 { top: 12px; right: 20px; transform: rotate(14deg); font-size: 58px; }
+.s2 { bottom: 16px; left: 44px; transform: rotate(-18deg); animation-delay: -0.6s; }
+.s3 { top: 20px; left: 44px; transform: rotate(-12deg); animation-delay: -1s; }
+.s4 { bottom: 16px; right: 24px; transform: rotate(10deg); font-size: 52px; animation-delay: -1.6s; }
+.s5 { bottom: 10px; left: 46%; transform: rotate(6deg); font-size: 40px; animation-delay: -2s; }
+.stamp { position: absolute; bottom: 70px; right: 14px; border: 3px solid #d6002f; color: #d6002f; font-family: 'Permanent Marker'; padding: 2px 8px; transform: rotate(-14deg); font-size: 17px; z-index: 3; background: #fffbe6cc; }
+
+.endp { background: #ffe86b radial-gradient(#ff6fa8 3px, transparent 4px) 0 0 / 34px 34px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: 'Permanent Marker', cursive; font-size: 24px; color: #222; border-radius: 12px 3px 3px 12px; }
+.endp div { background: #fff; padding: 26px 30px; border: 3px solid #222; box-shadow: 4px 4px 0 #222; transform: rotate(2deg); border-radius: 6px; }
+.newp { align-items: center; justify-content: center; text-align: center; font-family: 'Permanent Marker', cursive; color: var(--tc); font-size: 26px; }
+.big { font-family: 'Permanent Marker', cursive; font-size: 20px; background: var(--acc); color: var(--sel-fg); border: 3px solid var(--bdr); box-shadow: 4px 4px 0 var(--bdr); border-radius: 12px; font-weight: 400; padding: 10px 26px; cursor: pointer; margin-top: 12px; transition: transform 0.12s ease, filter 0.12s ease; }
+.big:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+#nav { position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 0; right: 0; display: flex; justify-content: center; gap: 10px; align-items: center; color: #222; font-size: 14px; transition: opacity 0.5s; flex-wrap: wrap; padding: 0 8px; z-index: 20; }
+#nav button { background: #fff; color: #222; border: 3px solid #222; box-shadow: 3px 3px 0 #222; font-family: 'Patrick Hand'; font-weight: 700; font-size: 16px; border-radius: 12px; padding: 6px 12px; cursor: pointer; transition: transform 0.12s ease, background 0.15s ease; }
+#nav button:hover { background: #fff8d6; transform: translateY(-1px); }
+.hide { opacity: 0; pointer-events: none; }
+
+#modal, #lb { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+#modal.on, #lb.on { display: flex; }
+#lb img { max-width: 100%; max-height: 100%; border: 8px solid #fff; border-radius: 3px; }
+.card { background: #fffef5; width: min(460px, 100%); max-height: 100%; overflow: auto; border: 4px solid #222; box-shadow: 6px 6px 0 #222; border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 8px; font-family: 'Patrick Hand'; }
+.card h3 { margin: 0; font-size: 22px; font-family: 'Permanent Marker'; color: #ff3d6e; font-weight: 400; }
+.card input, .card textarea { font-family: 'Patrick Hand'; font-size: 16px; padding: 8px 10px; border: 2px solid #222; border-radius: 8px; background: #fffdf6; color: #222; width: 100%; }
+.card textarea { font-size: 20px; height: 170px; resize: vertical; }
+.row { display: flex; gap: 8px; align-items: center; }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.thumbs img { width: 58px; height: 58px; object-fit: cover; border-radius: 4px; cursor: pointer; }
+.toast { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); background: #222; color: #ffe14d; padding: 8px 16px; border-radius: 20px; font-size: 13px; z-index: 100; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+@keyframes wob { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(20deg) scale(1.12); } }
+.mood { animation: wob 2.2s ease-in-out infinite; color: var(--acc); }
+#bgsel { font-family: 'Patrick Hand'; font-size: 15px; font-weight: 700; border: 3px solid #222; border-radius: 12px; padding: 5px 8px; box-shadow: 3px 3px 0 #222; background: #fff; color: #222; max-width: 190px; }
+.bd { position: absolute; top: 5px; left: 74px; right: 40px; height: 20px; overflow: hidden; white-space: nowrap; font-size: 13px; opacity: 0.85; letter-spacing: 4px; pointer-events: none; color: var(--acc); }
+.L .bd { right: 66px; }
+.st { position: absolute; pointer-events: none; filter: drop-shadow(2px 2px 0 var(--shd)); z-index: 1; }
+.sc { position: absolute; bottom: 18px; left: 84px; font-family: var(--font-head); font-size: 16px; color: var(--acc); transform: rotate(-4deg); pointer-events: none; }
+.vn { font-family: var(--font-dt); font-size: 15px; font-weight: 700; border: 2px solid var(--bdr); background: var(--btn-bg); color: var(--btn-fg); border-radius: 20px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--shd); cursor: pointer; align-self: flex-start; margin: 2px 0 6px; }
+.stp { position: absolute; right: 0; top: 34px; bottom: 56px; width: 70px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; pointer-events: none; }
+.L .stp { padding-right: 28px; }
+.stp .mood { position: static; font-size: 34px; }
+.stp .st { position: static; font-size: 30px; filter: drop-shadow(2px 2px 0 var(--shd)); }
+.stp .st:nth-child(odd) { transform: rotate(-10deg); }
+.stp .st:nth-child(even) { transform: rotate(10deg); }
+.stp .sc { position: static; font-size: 13px; text-align: center; line-height: 1.05; max-width: 62px; word-break: break-word; }
+.L .stp .sc { max-width: 40px; font-size: 12px; }
 
 /* Windows 11 Fluent Emoji Picker Styles */
 .w11-ep-trigger {
@@ -100,7 +227,7 @@ html{background:#222}body{background:transparent!important}
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  min-width: 112px;
+  min-width: 124px;
   height: 41px;
   padding: 4px 10px;
   border: 2px solid #222;
@@ -111,10 +238,7 @@ html{background:#222}body{background:transparent!important}
   transition: transform 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
-.w11-ep-trigger:hover {
-  background: #fff8e1;
-  box-shadow: 2px 2px 0 #222;
-}
+.w11-ep-trigger:hover { background: #fff8e1; box-shadow: 2px 2px 0 #222; }
 .w11-ep-trigger-emoji { font-size: 24px; line-height: 1; }
 .w11-ep-trigger-badge {
   font-size: 12px;
@@ -140,105 +264,45 @@ html{background:#222}body{background:transparent!important}
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
   color: #1b1b1f;
   opacity: 0;
   transform: translateY(8px) scale(0.97);
   pointer-events: none;
   transition: opacity 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.w11-ep-panel.open {
-  opacity: 1;
-  transform: translateY(0) scale(1);
-  pointer-events: auto;
-}
-@media (prefers-contrast: more) {
-  .w11-ep-panel { background: #ffffff; border: 2px solid #000000; }
-}
-.w11-ep-header {
-  padding: 10px 12px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
+.w11-ep-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+@media (prefers-contrast: more) { .w11-ep-panel { background: #ffffff; border: 2px solid #000000; } }
+.w11-ep-header { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
 .w11-ep-search-wrap { position: relative; display: flex; align-items: center; }
-.w11-ep-search {
-  width: 100%;
-  height: 34px;
-  padding: 0 32px;
-  border-radius: 8px;
-  border: 1px solid rgba(0, 0, 0, 0.18);
-  border-bottom: 2px solid #0067c0;
-  background: rgba(255, 255, 255, 0.92);
-  font-size: 13.5px;
-  color: #1b1b1f;
-  outline: none;
-}
+.w11-ep-search { width: 100%; height: 34px; padding: 0 32px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.18); border-bottom: 2px solid #0067c0; background: rgba(255, 255, 255, 0.92); font-size: 13.5px; color: #1b1b1f; outline: none; }
 .w11-ep-search:focus { box-shadow: 0 0 0 2px rgba(0, 103, 192, 0.25); }
 .w11-ep-search-icon { position: absolute; left: 10px; font-size: 13px; opacity: 0.6; pointer-events: none; }
-.w11-ep-clear {
-  position: absolute; right: 8px; background: none; border: none; font-size: 14px;
-  cursor: pointer; opacity: 0.55; display: none; padding: 2px 5px;
-}
+.w11-ep-clear { position: absolute; right: 8px; background: none; border: none; font-size: 14px; cursor: pointer; opacity: 0.55; display: none; padding: 2px 5px; }
 .w11-ep-clear:hover { opacity: 1; }
 .w11-ep-chips { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
 .w11-ep-chips::-webkit-scrollbar { display: none; }
-.w11-ep-chip {
-  font-size: 11px; padding: 3px 8px; border-radius: 999px;
-  border: 1px solid rgba(0, 0, 0, 0.14); background: rgba(255, 255, 255, 0.75);
-  cursor: pointer; white-space: nowrap; color: #333;
-}
+.w11-ep-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.14); background: rgba(255, 255, 255, 0.75); cursor: pointer; white-space: nowrap; color: #333; }
 .w11-ep-chip:hover { background: #e5f1fb; border-color: #0067c0; }
-.w11-ep-tabs {
-  display: flex; justify-content: space-between; padding: 4px 8px;
-  background: rgba(0, 0, 0, 0.03); border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-}
-.w11-ep-tab {
-  position: relative; width: 30px; height: 30px; border: none; border-radius: 6px;
-  background: transparent; font-size: 16px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center;
-}
+.w11-ep-tabs { display: flex; justify-content: space-between; padding: 4px 8px; background: rgba(0, 0, 0, 0.03); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.w11-ep-tab { position: relative; width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .w11-ep-tab:hover { background: rgba(0, 0, 0, 0.06); }
 .w11-ep-tab.active { background: rgba(0, 103, 192, 0.12); }
-.w11-ep-tab.active::after {
-  content: ''; position: absolute; bottom: 1px; width: 14px; height: 2.5px;
-  border-radius: 2px; background: #0067c0;
-}
+.w11-ep-tab.active::after { content: ''; position: absolute; bottom: 1px; width: 14px; height: 2.5px; border-radius: 2px; background: #0067c0; }
 .w11-ep-body { flex: 1; overflow-y: auto; padding: 6px 10px 10px; scroll-behavior: smooth; }
 .w11-ep-body::-webkit-scrollbar { width: 6px; }
 .w11-ep-body::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.22); border-radius: 3px; }
-.w11-ep-cat-title {
-  font-size: 11.5px; font-weight: 600; color: #555; margin: 4px 2px 6px;
-  text-transform: uppercase; letter-spacing: 0.04em;
-}
+.w11-ep-cat-title { font-size: 11.5px; font-weight: 600; color: #555; margin: 4px 2px 6px; text-transform: uppercase; letter-spacing: 0.04em; }
 .w11-ep-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-.w11-ep-item {
-  position: relative; aspect-ratio: 1; border: none; border-radius: 8px;
-  background: transparent; font-size: 22px; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; overflow: hidden;
-  transition: background 0.1s, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.w11-ep-item:hover, .w11-ep-item.focused {
-  background: rgba(0, 103, 192, 0.14); transform: scale(1.16); z-index: 2;
-}
-.w11-ep-ripple {
-  position: absolute; border-radius: 50%; background: rgba(0, 103, 192, 0.35);
-  transform: scale(0); animation: w11-ripple 0.45s linear; pointer-events: none;
-}
+.w11-ep-item { position: relative; aspect-ratio: 1; border: none; border-radius: 8px; background: transparent; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: background 0.1s, transform 0.12s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.w11-ep-item:hover, .w11-ep-item.focused { background: rgba(0, 103, 192, 0.14); transform: scale(1.16); z-index: 2; }
+.w11-ep-ripple { position: absolute; border-radius: 50%; background: rgba(0, 103, 192, 0.35); transform: scale(0); animation: w11-ripple 0.45s linear; pointer-events: none; }
 @keyframes w11-ripple { to { transform: scale(2.8); opacity: 0; } }
-.w11-ep-footer {
-  padding: 6px 12px; background: rgba(255, 255, 255, 0.8);
-  border-top: 1px solid rgba(0, 0, 0, 0.08);
-  display: flex; align-items: center; justify-content: space-between; font-size: 12px; min-height: 34px;
-}
+.w11-ep-footer { padding: 6px 12px; background: rgba(255, 255, 255, 0.8); border-top: 1px solid rgba(0, 0, 0, 0.08); display: flex; align-items: center; justify-content: space-between; font-size: 12px; min-height: 34px; }
 .w11-ep-preview { display: flex; align-items: center; gap: 8px; overflow: hidden; }
 .w11-ep-preview-icon { font-size: 20px; }
 .w11-ep-preview-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; font-weight: 500; }
-.w11-ep-emotion-pill {
-  font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
-  background: #e5f1fb; color: #005a9e; white-space: nowrap;
-}
+.w11-ep-emotion-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e5f1fb; color: #005a9e; white-space: nowrap; }
 .w11-ep-empty { text-align: center; padding: 40px 12px; color: #666; font-size: 13px; }
 </style>
 </head>
@@ -253,7 +317,7 @@ html{background:#222}body{background:transparent!important}
   <button data-a="read">📖 Read</button>
   <button data-a="lock">🔒 Lock</button>
   <button data-a="menu" title="More options">⋮</button>
-  <select id="bgsel" title="Desk background"></select>
+  <select id="bgsel" title="Desk / Emotion theme mode"></select>
   <button data-a="bgphoto" title="Use my own photo as the desk">📷</button>
   <input type="file" id="bgfile" accept="image/*" hidden>
   <span id="ind"></span>
@@ -281,7 +345,7 @@ html{background:#222}body{background:transparent!important}
   <input type="file" id="fp" accept="image/*" multiple>
   <div class="thumbs" id="th"></div>
   <label style="font-size:17px;display:flex;gap:8px;align-items:center">
-    <input type="checkbox" id="ai" checked style="width:auto"> ✨ Let AI design this page from my story
+    <input type="checkbox" id="ai" checked style="width:auto"> ✨ Rotate emotion palette & story mood automatically
   </label>
   <div class="row">
     <button class="big" style="font-size:18px;margin:0;flex:1" data-a="save">STICK IT IN!</button>
@@ -294,31 +358,240 @@ html{background:#222}body{background:transparent!important}
 <script>
 (function(){
 var $=function(s){return document.querySelector(s)};
-var K={pw:'diary_pw',hint:'diary_hint',ent:'diary_entries'};
+var K={pw:'diary_pw',hint:'diary_hint',ent:'diary_entries',usedPal:'diary_used_palettes_v2'};
 function gs(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function ss(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
 var entries=[];try{entries=JSON.parse(gs(K.ent)||'[]')}catch(e){entries=[]}
 var pages=[],N=0,f=0,open=false,editId=null,photos=[];
 
-var TH={
-sunny:['#fffbe0','#222','#ff9f1c','#ffe14d','#e8590c','#ffd98a','✏️ 🍕 ⭐ 🖍️ 🛹','⭐','radial-gradient(circle at 86% 16%,#fff6a8 0 5%,#ffd93d 6% 9%,transparent 10%),radial-gradient(ellipse at 18% 22%,#fff 0 7%,transparent 8%),radial-gradient(ellipse at 26% 24%,#fff 0 6%,transparent 7%),radial-gradient(ellipse at 58% 12%,#ffffffd0 0 6%,transparent 7%),linear-gradient(#4fc3ff,#bdeeff 60%,#7ed957 60%,#3fae33)','🌞 🍦 😎 🏖️'],
-party:['#fff4fb','#222','#ff2e93','#ffe14d','#9b5de5','#ffc4e1','🎈 🎉 🎂 🎁 🥳','🎉','conic-gradient(from 45deg,#ff5fa2,#ffd93d,#4cd7f6,#9b5de5,#ff5fa2)','🎂 🎈 🥳 🎁'],
-rain:['#eef5fb','#1d3144','#3a86c8','#bfe0f7','#2b6cb0','#a9cde8','☔ 🌧️ ☁️ 🐸 ⚡','💧','repeating-linear-gradient(100deg,#ffffff22 0 2px,transparent 2px 16px),linear-gradient(#37506b,#7e9bb3)','☔ 🌧️ 🐸 ⚡'],
-love:['#fff0f6','#4a1530','#ff3d7f','#ffc2d9','#d6336c','#ffc9dd','💖 💌 🌹 💘 🧸','💗','radial-gradient(#ff9ec766 3px,transparent 4px) 0 0/28px 28px,linear-gradient(#ffc2d9,#ff8fb7)','💖 💌 🌹 🧸'],
-night:['#26235a','#f4f1ff','#ffd93d','#ffd93d','#ffe14d','#4a47a0','🌙 ⭐ 🦉 ✨ 🌠','✨','radial-gradient(#fff 1px,transparent 2px) 0 0/90px 90px,radial-gradient(#ffffffaa 1px,transparent 2px) 40px 50px/130px 130px,linear-gradient(#0b0b2e,#2b1b5e)','🌙 ⭐ 🦉 🌠'],
-sport:['#f3fff0','#14301c','#e63946','#d8f5a2','#2e7d32','#b9e3a8','⚽ 🏏 🏆 🥇 👟','⚽','repeating-linear-gradient(90deg,#2e9e4f 0 60px,#37b35c 60px 120px)','⚽ 🏏 🏆 🥇'],
-food:['#fffdf2','#3a1c10','#e63946','#ffd9a0','#c2410c','#f3d9b0','🍕 🍔 🍟 🍦 🍩','🍕','conic-gradient(#e63946 25%,#fff 0 50%,#e63946 0 75%,#fff 0) 0 0/60px 60px','🍕 🍔 🍟 🍩'],
-travel:['#fff8ee','#2a2a2a','#0077b6','#ffd6a5','#0077b6','#bfe3f5','✈️ 🧳 🗺️ 🚂 📸','✈️','linear-gradient(#ffd6a5,#8fd3f4 80%)','✈️ 🧳 🗺️ 📸'],
-school:['#f7fff9','#16301f','#2d6a4f','#c7f0d2','#1b7f5c','#b5e2c4','📚 ✏️ 🎒 📐 🧪','📚','linear-gradient(#2d6a4f,#1b4332)','📚 🎒 ✏️ 🧪'],
-sad:['#eef3f8','#2b3a4a','#5b7c99','#cfe0ee','#3d5a80','#c3d3e2','🌧️ 🫂 🕯️ 🍵 💙','💙','linear-gradient(#6c7a89,#aab7c4)','💙 🌧️ 🍵 🕯️'],
-angry:['#fff0ec','#3a0d0d','#e63946','#ffb3a7','#c1121f','#ffc9bf','💢 🔥 😤 ⚡ 💥','💢','linear-gradient(#ff4d4d,#7a0b0b)','💢 🔥 😤 💥'],
-nature:['#f6fff0','#183018','#2f9e44','#c8f0b0','#2b8a3e','#c6e5b3','🌳 🦋 🍃 🐝 🌼','🍃','radial-gradient(#ffffff33 3px,transparent 4px) 0 0/34px 34px,linear-gradient(#8bd17c,#3c8d40)','🌳 🦋 🐝 🌼'],
-game:['#1f2040','#e9e9ff','#00e5ff','#00e5ff','#ff4fd8','#3a3d7a','🎮 👾 🕹️ 🏆 💥','👾','conic-gradient(#1a1a2e 25%,#16213e 0 50%,#1a1a2e 0 75%,#16213e 0) 0 0/40px 40px','🎮 👾 🕹️ 🏆']};
+/* ==========================================================================
+   1. CONTRAST CHECKER & TYPOGRAPHY SYSTEM
+   ========================================================================== */
+var TYPO = {
+  playful:  { body:"'Patrick Hand','Comic Sans MS',cursive", head:"'Permanent Marker',cursive", dt:"'Patrick Hand',cursive", ls:'0.2px', lh:'30px', fw:'400' },
+  cheerful: { body:"'Plus Jakarta Sans',sans-serif", head:"'Permanent Marker',cursive", dt:"'Space Grotesk',sans-serif", ls:'0.1px', lh:'30px', fw:'500' },
+  romantic: { body:"'Caveat',cursive", head:"'Playfair Display',Georgia,serif", dt:"'Playfair Display',Georgia,serif", ls:'0.3px', lh:'31px', fw:'600' },
+  strong:   { body:"'Plus Jakarta Sans',sans-serif", head:"'Space Grotesk',sans-serif", dt:"'Space Grotesk',sans-serif", ls:'-0.15px', lh:'29px', fw:'700' },
+  gentle:   { body:"'Playfair Display',Georgia,serif", head:"'Playfair Display',Georgia,serif", dt:"'Plus Jakarta Sans',sans-serif", ls:'0.1px', lh:'31px', fw:'400' },
+  minimal:  { body:"'Plus Jakarta Sans',sans-serif", head:"'Space Grotesk',sans-serif", dt:"'Space Grotesk',sans-serif", ls:'-0.1px', lh:'29px', fw:'400' },
+  festive:  { body:"'Patrick Hand',cursive", head:"'Permanent Marker',cursive", dt:"'Space Grotesk',sans-serif", ls:'0.35px', lh:'30px', fw:'600' },
+  airy:     { body:"'Caveat',cursive", head:"'Plus Jakarta Sans',sans-serif", dt:"'Plus Jakarta Sans',sans-serif", ls:'0.35px', lh:'32px', fw:'500' },
+  mystic:   { body:"'Plus Jakarta Sans',sans-serif", head:"'Playfair Display',Georgia,serif", dt:"'Space Grotesk',sans-serif", ls:'0.25px', lh:'30px', fw:'500' }
+};
 
-var KW=[['rain','rain rainy raining storm cloudy umbrella wet'],['sad','sad cry cried crying miss lonely alone hurt lost'],['angry','angry mad fight hate annoyed irritated'],['love','love crush girl heart kiss date proposal'],['party','party birthday celebration celebrate cake friends dance gift fun'],['game','game games gaming pubg minecraft valorant xbox level won'],['sport','cricket football match gym race ground sport sports batting bowling'],['food','pizza burger ate eat food biryani lunch dinner cooked chocolate icecream'],['travel','trip travel beach road train flight bus journey tour vacation'],['school','school college exam class study teacher homework test project office work'],['night','night sleep dream moon stars late'],['nature','tree trees forest park garden walk river mountain']];
+function parseHex(hex) {
+  var h = String(hex || '#fffef5').replace('#', '').trim();
+  if (h.length === 3) h = h.split('').map(function(c){ return c + c; }).join('');
+  var n = parseInt(h.slice(0, 6), 16);
+  if (isNaN(n)) return [255, 254, 245];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function relLuminance(hex) {
+  var rgb = parseHex(hex).map(function(v){
+    var s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function contrastRatio(hex1, hex2) {
+  var l1 = relLuminance(hex1), l2 = relLuminance(hex2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function pickReadableInk(bgHex, preferredHex) {
+  if (preferredHex && contrastRatio(bgHex, preferredHex) >= 4.2) return preferredHex;
+  var darks = ['#141418', '#1f1610', '#102336', '#18241b', '#261420'];
+  var lights = ['#f8fafc', '#fffbeb', '#f3e8ff', '#e0f2fe', '#fdf2f8'];
+  var pool = relLuminance(bgHex) > 0.36 ? darks.concat(lights) : lights.concat(darks);
+  var best = pool[0], bestCr = contrastRatio(bgHex, best);
+  for (var i = 1; i < pool.length; i++) {
+    var cr = contrastRatio(bgHex, pool[i]);
+    if (cr >= 4.5) return pool[i];
+    if (cr > bestCr) { best = pool[i]; bestCr = cr; }
+  }
+  return best;
+}
 
 /* ==========================================================================
-   WINDOWS 11 FLUENT EMOJI PICKER & EMOTION MAPPING MODULE
+   2. DEDICATED EMOTION PROFILES & 300+ COLOR PALETTES
+   ========================================================================== */
+// Base seeds per distinct emotion; expanded deterministically into 300+ palettes
+var EMOTION_SEEDS = {
+  'Happy':        { typo:'playful',  badge:'☀️', stickers:['😊','☀️','🌻','💛'], words:['sunshine!','so happy!','bright day'], bg:'linear-gradient(135deg,#fef08a,#fdba74,#fef9c3)', colors:[['#fffbeb','#f59e0b','#fef08a','#b45309','#fcd34d'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fdba74'],['#f0f9ff','#0284c7','#bae6fd','#0369a1','#7dd3fc'],['#fefce8','#ca8a04','#fef08a','#854d0e','#fde047'],['#fffdf2','#d97706','#fef3c7','#92400e','#fcd34d'],['#f7fee7','#65a30d','#ecfccb','#3f6212','#bef264']] },
+  'Cheerful':     { typo:'cheerful', badge:'😄', stickers:['😄','🌈','🎈','✨'], words:['cheerful!','high spirits!','grin!'], bg:'linear-gradient(135deg,#fde047,#fca5a5,#93c5fd)', colors:[['#fffdf7','#fb923c','#fde68a','#c2410c','#fdba74'],['#f0fdf4','#22c55e','#bbf7d0','#15803d','#86efac'],['#fdf4ff','#e879f9','#f5d0fe','#a21caf','#f0abfc'],['#eff6ff','#3b82f6','#bfdbfe','#1d4ed8','#93c5fd'],['#fffbeb','#eab308','#fef08a','#854d0e','#fde047'],['#fdf2f8','#f43f5e','#fbcfe8','#be185d','#f9a8d4']] },
+  'Joyful':       { typo:'festive',  badge:'😁', stickers:['😁','🎉','🌟','🦋'], words:['pure joy!','beaming!','elated!'], bg:'linear-gradient(120deg,#fef08a,#86efac,#67e8f9)', colors:[['#fefce8','#16a34a','#fef08a','#166534','#86efac'],['#fff7ed','#f59e0b','#fed7aa','#9a3412','#fbbf24'],['#ecfeff','#06b6d4','#cffafe','#0e7490','#67e8f9'],['#fdf2f8','#ec4899','#fbcfe8','#9d174d','#f9a8d4'],['#f5f3ff','#8b5cf6','#ddd6fe','#5b21b6','#c4b5fd'],['#fffbeb','#ea580c','#fde68a','#b45309','#fcd34d']] },
+  'Funny':        { typo:'playful',  badge:'🤣', stickers:['🤣','🤡','💥','🎭'], words:['hilarious!','lol!!','ridiculous!'], bg:'conic-gradient(from 30deg,#fde047,#fca5a5,#93c5fd,#86efac,#fde047)', colors:[['#fffef2','#ef4444','#fde047','#b91c1c','#fca5a5'],['#fdf4ff','#d946ef','#f0abfc','#86198f','#e879f9'],['#fefce8','#eab308','#fef08a','#713f12','#fde047'],['#fff1f2','#f43f5e','#fecdd3','#9f1239','#fda4af'],['#ecfdf5','#10b981','#a7f3d0','#047857','#6ee7b7'],['#fff7ed','#f97316','#fed7aa','#9a3412','#fdba74']] },
+  'Laughing':     { typo:'festive',  badge:'😂', stickers:['😂','😹','🍿','💫'], words:['tears of joy!','chuckle!','rofl!'], bg:'linear-gradient(135deg,#fde047,#fbcfe8,#a5f3fc)', colors:[['#fffbeb','#f43f5e','#fde047','#be123c','#fda4af'],['#f0fdf4','#10b981','#bbf7d0','#047857','#6ee7b7'],['#fefce8','#d97706','#fef08a','#92400e','#fcd34d'],['#eef2ff','#6366f1','#e0e7ff','#3730a3','#a5b4fc'],['#fdf4ff','#c026d3','#f5d0fe','#86198f','#e879f9'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c']] },
+  'Loved':        { typo:'romantic', badge:'🥰', stickers:['🥰','🌸','💕','🌷'], words:['so loved!','blossom','tender'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3'],['#fdf2f8','#db2777','#fbcfe8','#9d174d','#f9a8d4'],['#faf5ff','#9333ea','#e9d5ff','#6b21a8','#d8b4fe'],['#fff7ed','#fb7185','#fed7aa','#be123c','#fdba74'],['#fdf4ff','#ec4899','#f5d0fe','#a21caf','#f0abfc'],['#fff0f6','#f43f5e','#fbcfe8','#9f1239','#fda4af']] },
+  'Romantic':     { typo:'romantic', badge:'😍', stickers:['😍','🌹','💌','✨'], words:['heart-eyes','enchanted','velvet'], bg:'radial-gradient(circle at 25% 25%,#fbcfe8,#f3e8ff 55%,#ffe4e6)', colors:[['#fdf2f8','#be185d','#fbcfe8','#831843','#f472b6'],['#2a0c16','#fb7185','#881337','#fda4af','#9f1239'],['#fff1f2','#e11d48','#fecdd3','#9f1239','#fb7185'],['#faf5ff','#a855f7','#e9d5ff','#6b21a8','#d8b4fe'],['#240b18','#f472b6','#500724','#fbcfe8','#9d174d'],['#fff5f7','#db2777','#ffe4e6','#9d174d','#f9a8d4']] },
+  'Affection':    { typo:'romantic', badge:'😘', stickers:['😘','🍑','💝','☀️'], words:['xoxo','warmth','fondness'], bg:'linear-gradient(135deg,#ffedd5,#ffe4e6,#fef3c7)', colors:[['#fff7ed','#f43f5e','#fed7aa','#be123c','#fda4af'],['#fff1f2','#ec4899','#fecdd3','#9d174d','#f9a8d4'],['#fdf2f8','#e11d48','#fbcfe8','#9f1239','#fecdd3'],['#fefce8','#f97316','#fef08a','#c2410c','#fdba74'],['#faf5ff','#c026d3','#e9d5ff','#86198f','#e879f9'],['#ecfdf5','#059669','#d1fae5','#065f46','#6ee7b7']] },
+  'Cool':         { typo:'strong',   badge:'😎', stickers:['😎','🕶️','⚡','🌊'], words:['smooth','iced','zero chill'], bg:'linear-gradient(135deg,#082f49,#0f172a,#164e63)', colors:[['#091322','#06b6d4','#164e63','#67e8f9','#155e75'],['#0b0d14','#38bdf8','#1e293b','#7dd3fc','#334155'],['#f0fdfa','#0d9488','#99f6e4','#0f766e','#5eead4'],['#111827','#60a5fa','#1f2937','#93c5fd','#374151'],['#0c192c','#3b82f6','#1d4ed8','#93c5fd','#1e40af'],['#081b29','#22d3ee','#0e7490','#a5f3fc','#155e75']] },
+  'Amazed':       { typo:'festive',  badge:'🤩', stickers:['🤩','⚡','🚀','🌟'], words:['star-struck!','wow!','stoked!'], bg:'linear-gradient(135deg,#f0abfc,#fde047,#38bdf8)', colors:[['#fdf4ff','#e879f9','#f5d0fe','#a21caf','#e879f9'],['#fffbeb','#f59e0b','#fde047','#b45309','#fbbf24'],['#130b2e','#c084fc','#3b0764','#e9d5ff','#6b21a8'],['#f7fee7','#84cc16','#d9f99d','#4d7c0f','#a3e635'],['#fff1f2','#ec4899','#fbcfe8','#9d174d','#f472b6'],['#eff6ff','#0ea5e9','#bae6fd','#0369a1','#7dd3fc']] },
+  'Peaceful':     { typo:'airy',     badge:'😌', stickers:['😌','🌿','🍵','🕊️'], words:['stillness','breathe','at ease'], bg:'linear-gradient(135deg,#ecfdf5,#f0fdf4,#fef9c3)', colors:[['#f3f7f4','#4d7c0f','#dcfce7','#365314','#bbf7d0'],['#f0fdfa','#0d9488','#ccfbf1','#115e59','#99f6e4'],['#faf8f5','#856404','#f5efe6','#5c4714','#e6dccb'],['#f0fdf4','#16a34a','#bbf7d0','#166534','#86efac'],['#f0f9ff','#0284c7','#e0f2fe','#0369a1','#bae6fd'],['#fdf8f6','#9a3412','#ffedd5','#7c2d12','#fed7aa']] },
+  'Blessed':      { typo:'airy',     badge:'😇', stickers:['😇','✨','🕊️','☀️'], words:['blessed','grateful','grace'], bg:'linear-gradient(135deg,#fef9c3,#e0f2fe,#fae8ff)', colors:[['#fffdf7','#eab308','#fef08a','#854d0e','#fde047'],['#f0f9ff','#38bdf8','#e0f2fe','#0369a1','#bae6fd'],['#fdf4ff','#c084fc','#f3e8ff','#6b21a8','#e9d5ff'],['#f0fdf4','#22c55e','#dcfce7','#166534','#86efac'],['#fffbeb','#f59e0b','#fef3c7','#b45309','#fcd34d'],['#faf5ff','#a855f7','#e9d5ff','#581c87','#d8b4fe']] },
+  'Sleepy':       { typo:'mystic',   badge:'😴', stickers:['😴','🌙','💤','⭐'], words:['zzz...','drift off','heavy eyes'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#818cf8','#1e1b4b','#c7d2fe','#312e81'],['#141129','#a78bfa','#2e1065','#ddd6fe','#4c1d95'],['#1a1423','#f472b6','#3b1d3a','#fbcfe8','#50254c'],['#070b19','#38bdf8','#0c4a6e','#bae6fd','#164e63'],['#121629','#6366f1','#1e293b','#c7d2fe','#334155'],['#18122b','#c084fc','#2e1065','#e9d5ff','#4c1d95']] },
+  'Relaxed':      { typo:'airy',     badge:'🤤', stickers:['🤤','🍃','☕','🌴'], words:['unwound','easygoing','mellow'], bg:'linear-gradient(135deg,#ccfbf1,#fef9c3,#dcfce7)', colors:[['#f0fdfa','#14b8a6','#ccfbf1','#0f766e','#5eead4'],['#fefce8','#84cc16','#ecfccb','#3f6212','#bef264'],['#fff7ed','#f59e0b','#ffedd5','#9a3412','#fdba74'],['#f0fdf4','#10b981','#d1fae5','#047857','#6ee7b7'],['#fafaf9','#78716c','#e7e5e4','#44403c','#d6d3d1'],['#f0f9ff','#06b6d4','#cffafe','#0e7490','#67e8f9']] },
+  'Sad':          { typo:'gentle',   badge:'😢', stickers:['😢','🌧️','💧','☁️'], words:['heavy sky','blue days','soft ache'], bg:'linear-gradient(180deg,#cbd5e1,#94a3b8,#64748b)', colors:[['#eef3f8','#475569','#cbd5e1','#334155','#94a3b8'],['#eff6ff','#3b82f6','#bfdbfe','#1d4ed8','#93c5fd'],['#1e293b','#60a5fa','#334155','#93c5fd','#475569'],['#ecfeff','#0891b2','#a5f3fc','#0e7490','#67e8f9'],['#f1f5f9','#64748b','#e2e8f0','#334155','#cbd5e1'],['#172554','#38bdf8','#1e3a8a','#bae6fd','#1d4ed8']] },
+  'Heartbroken':  { typo:'romantic', badge:'😭', stickers:['😭','💔','🥀','🌧️'], words:['aching','unspoken','deep ache'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337'],['#241b20','#f43f5e','#3f2c36','#fecdd3','#5c404e'],['#131124','#a855f7','#2e1065','#e9d5ff','#4c1d95'],['#18181b','#fb7185','#27272a','#fda4af','#3f3f46'],['#1e1b4b','#818cf8','#312e81','#c7d2fe','#4338ca'],['#27090e','#ef4444','#450a0a','#fca5a5','#7f1d1d']] },
+  'Lonely':       { typo:'gentle',   badge:'😔', stickers:['😔','🌙','🕯️','🍂'], words:['solitude','quiet room','far away'], bg:'linear-gradient(135deg,#e2e8f0,#ddd6fe,#cbd5e1)', colors:[['#f1f5f9','#6366f1','#e0e7ff','#3730a3','#c7d2fe'],['#18181b','#a1a1aa','#27272a','#e4e4e7','#3f3f46'],['#faf5ff','#8b5cf6','#ede9fe','#5b21b6','#ddd6fe'],['#eff6ff','#60a5fa','#dbeafe','#1e40af','#bfdbfe'],['#1e293b','#94a3b8','#334155','#e2e8f0','#475569'],['#fafaf9','#78716c','#f5f5f4','#44403c','#d6d3d1']] },
+  'Disappointed': { typo:'gentle',   badge:'😞', stickers:['😞','☁️','🍂','⏳'], words:['let down','expected more','sigh'], bg:'linear-gradient(135deg,#e5e7eb,#d1d5db,#fed7aa)', colors:[['#f9fafb','#6b7280','#e5e7eb','#374151','#d1d5db'],['#fff7ed','#d97706','#ffedd5','#92400e','#fed7aa'],['#1f2937','#9ca3af','#374151','#e5e7eb','#4b5563'],['#f8fafc','#475569','#e2e8f0','#1e293b','#cbd5e1'],['#fef2f2','#dc2626','#fee2e2','#991b1b','#fca5a5'],['#f3f4f6','#4b5563','#e5e7eb','#1f2937','#d1d5db']] },
+  'Angry':        { typo:'strong',   badge:'😡', stickers:['😡','💢','🔥','⚡'], words:['GRR!','not today!','boiling'], bg:'linear-gradient(135deg,#fecaca,#fca5a5,#fde047)', colors:[['#fff1f2','#dc2626','#fecaca','#991b1b','#f87171'],['#2b0909','#ef4444','#7f1d1d','#fca5a5','#991b1b'],['#3b0d14','#f43f5e','#881337','#fecdd3','#9f1239'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c'],['#450a0a','#f87171','#991b1b','#fecaca','#7f1d1d'],['#fef2f2','#b91c1c','#fee2e2','#7f1d1d','#fca5a5']] },
+  'Furious':      { typo:'strong',   badge:'🤬', stickers:['🤬','💥','🔥','🌋'], words:['FURIOUS!','red alert!','blazing'], bg:'linear-gradient(135deg,#450a0a,#7f1d1d,#18181b)', colors:[['#2b0909','#ef4444','#7f1d1d','#fca5a5','#991b1b'],['#1c0606','#f43f5e','#881337','#fecdd3','#9f1239'],['#290f06','#f97316','#7c2d12','#fed7aa','#9a3412'],['#fff1f2','#b91c1c','#fecaca','#7f1d1d','#f87171'],['#180814','#e11d48','#4c0519','#fda4af','#881337'],['#27090e','#dc2626','#7f1d1d','#fca5a5','#991b1b']] },
+  'Determined':   { typo:'strong',   badge:'😤', stickers:['😤','🎯','💪','🔥'], words:['locked in!','no excuses!','onward'], bg:'linear-gradient(135deg,#e0f2fe,#f1f5f9,#fef08a)', colors:[['#f8fafc','#0284c7','#e0f2fe','#0f172a','#7dd3fc'],['#fffbeb','#d97706','#fef3c7','#78350f','#fbbf24'],['#111827','#f97316','#1f2937','#fdba74','#374151'],['#f0fdf4','#15803d','#dcfce7','#14532d','#86efac'],['#0f172a','#38bdf8','#1e293b','#bae6fd','#334155'],['#fff7ed','#ea580c','#ffedd5','#9a3412','#fdba74']] },
+  'Fear':         { typo:'mystic',   badge:'😨', stickers:['😨','👻','🌑','⚡'], words:['shivers','shadows','on edge'], bg:'linear-gradient(160deg,#090d16,#2e1065,#1e1b4b)', colors:[['#140f24','#a855f7','#2e1065','#e9d5ff','#4c1d95'],['#0c1d22','#14b8a6','#134e4a','#99f6e4','#115e59'],['#18181b','#e11d48','#27272a','#fda4af','#3f3f46'],['#0f172a','#818cf8','#1e1b4b','#c7d2fe','#312e81'],['#121218','#c084fc','#27272a','#f3e8ff','#3f3f46'],['#09141c','#2dd4bf','#134e4a','#ccfbf1','#115e59']] },
+  'Nervous':      { typo:'cheerful', badge:'😰', stickers:['😰','😅','💓','🍃'], words:['butterflies','on edge','deep breath'], bg:'linear-gradient(135deg,#e0e7ff,#fef9c3,#cffafe)', colors:[['#f8fafc','#6366f1','#e0e7ff','#3730a3','#c7d2fe'],['#fefce8','#eab308','#fef9c3','#854d0e','#fde047'],['#1e1b4b','#a5b4fc','#312e81','#e0e7ff','#4338ca'],['#f0f9ff','#0ea5e9','#e0f2fe','#0369a1','#bae6fd'],['#fdf4ff','#c084fc','#f3e8ff','#6b21a8','#e9d5ff'],['#ecfdf5','#10b981','#d1fae5','#047857','#6ee7b7']] },
+  'Shock':        { typo:'festive',  badge:'😱', stickers:['😱','😲','⚡','💥'], words:['WHOA!','no way!','stunned!'], bg:'linear-gradient(135deg,#fae8ff,#fde047,#fecaca)', colors:[['#fdf4ff','#d946ef','#f5d0fe','#86198f','#e879f9'],['#fffbeb','#ef4444','#fef08a','#991b1b','#fca5a5'],['#181028','#f43f5e','#3b0764','#fde047','#701a75'],['#eff6ff','#2563eb','#dbeafe','#1e40af','#93c5fd'],['#fefce8','#eab308','#fef08a','#713f12','#fde047'],['#1e1b4b','#38bdf8','#312e81','#bae6fd','#1d4ed8']] },
+  'Embarrassed':  { typo:'playful',  badge:'😳', stickers:['😳','🙈','🌷','🍑'], words:['blushing!','oops!','so shy!'], bg:'linear-gradient(135deg,#ffe4e6,#ffedd5,#fae8ff)', colors:[['#fff1f2','#f43f5e','#fecdd3','#9f1239','#fda4af'],['#fff7ed','#fb7185','#fed7aa','#be123c','#fdba74'],['#fdf2f8','#ec4899','#fbcfe8','#9d174d','#f9a8d4'],['#2a121a','#fb7185','#881337','#fecdd3','#9f1239'],['#fefce8','#f43f5e','#fef08a','#9f1239','#fda4af'],['#faf5ff','#e879f9','#f3e8ff','#86198f','#e879f9']] },
+  'Thinking':     { typo:'minimal',  badge:'🤔', stickers:['🤔','💡','📓','🧐'], words:['hmm...','pondering','connecting dots'], bg:'linear-gradient(135deg,#f5efe6,#ede4d3,#e2e8f0)', colors:[['#faf6ee','#92400e','#fde68a','#78350f','#d6c7b2'],['#f5f0eb','#7c2d12','#fed7aa','#5c2d16','#d6c4b0'],['#f1f5f9','#475569','#cbd5e1','#1e293b','#94a3b8'],['#fafaf9','#57534e','#e7e5e4','#292524','#d6d3d1'],['#1c1917','#d6d3d1','#292524','#f5f5f4','#44403c'],['#f8fafc','#0f766e','#ccfbf1','#115e59','#99f6e4']] },
+  'Curious':      { typo:'minimal',  badge:'🧐', stickers:['🧐','🔍','🗺️','💡'], words:['investigating','curious','clues'], bg:'linear-gradient(135deg,#e0f2fe,#fef3c7,#ede9fe)', colors:[['#f0f9ff','#0284c7','#e0f2fe','#0369a1','#bae6fd'],['#fffbeb','#b45309','#fef3c7','#78350f','#fcd34d'],['#f5f3ff','#7c3aed','#ede9fe','#5b21b6','#c4b5fd'],['#131c2e','#38bdf8','#1e293b','#bae6fd','#334155'],['#f0fdf4','#0d9488','#ccfbf1','#0f766e','#99f6e4'],['#faf5ff','#9333ea','#f3e8ff','#6b21a8','#d8b4fe']] },
+  'Confused':     { typo:'playful',  badge:'😵', stickers:['😵','🌀','❓','🤷'], words:['wait what?','tangled','huh?!'], bg:'linear-gradient(135deg,#e0e7ff,#fae8ff,#cffafe)', colors:[['#eef2ff','#6366f1','#e0e7ff','#3730a3','#a5b4fc'],['#fdf4ff','#c026d3','#f5d0fe','#86198f','#e879f9'],['#ecfeff','#0891b2','#cffafe','#0e7490','#67e8f9'],['#1e1b4b','#c084fc','#312e81','#e9d5ff','#4c1d95'],['#fefce8','#a855f7','#fef08a','#6b21a8','#d8b4fe'],['#f3f4f6','#7c3aed','#e5e7eb','#5b21b6','#c4b5fd']] },
+  'Mind Blown':   { typo:'festive',  badge:'🤯', stickers:['🤯','💥','🌌','⚡'], words:['MIND BLOWN!','galaxy brain!','boom!'], bg:'linear-gradient(135deg,#3b0764,#831843,#0f172a)', colors:[['#180b2b','#f43f5e','#3b0764','#fde047','#701a75'],['#120824','#38bdf8','#2e1065','#f0abfc','#4c1d95'],['#fdf4ff','#db2777','#f5d0fe','#831843','#f472b6'],['#090d1e','#e879f9','#1e1b4b','#fde047','#4c1d95'],['#fffbeb','#9333ea','#fde047','#581c87','#d8b4fe'],['#1f102e','#fb7185','#4c1d95','#fef08a','#6b21a8']] },
+  'Celebration':  { typo:'festive',  badge:'🥳', stickers:['🥳','🎉','🎊','🎂'], words:['CELEBRATE!','cheers!','milestone!'], bg:'linear-gradient(120deg,#fde047,#fda4af,#c4b5fd,#67e8f9,#86efac)', colors:[['#fffbeb','#ec4899','#fde047','#7e22ce','#f472b6'],['#fffdf5','#eab308','#fef08a','#854d0e','#facc15'],['#181028','#f43f5e','#3b0764','#fde047','#701a75'],['#fdf2f8','#8b5cf6','#fbcfe8','#6b21a8','#c4b5fd'],['#f0fdf4','#ec4899','#dcfce7','#15803d','#86efac'],['#eff6ff','#f59e0b','#dbeafe','#1d4ed8','#93c5fd']] },
+  'Sick':         { typo:'gentle',   badge:'🤒', stickers:['🤒','🍵','🤧','🛏️'], words:['under weather','resting up','take it slow'], bg:'linear-gradient(135deg,#ecfccb,#f1f5f9,#fef9c3)', colors:[['#f7fee7','#65a30d','#ecfccb','#3f6212','#bef264'],['#f0fdf4','#4d7c0f','#dcfce7','#14532d','#86efac'],['#fff1f2','#e11d48','#ffe4e6','#881337','#fda4af'],['#f4f6ec','#6b8e23','#e2e8d5','#3b4d12','#c5d1a5'],['#1b2418','#84cc16','#2d3a28','#d9f99d','#3f6212'],['#fafaf9','#65a30d','#e7e5e4','#3f6212','#d6d3d1']] },
+  'Injured':      { typo:'gentle',   badge:'🤕', stickers:['🤕','🩹','🌿','💤'], words:['healing up','careful','take it easy'], bg:'linear-gradient(135deg,#fef3c7,#e2e8f0,#fce7f3)', colors:[['#fffbeb','#d97706','#fef3c7','#92400e','#fcd34d'],['#f8fafc','#0284c7','#e0f2fe','#0369a1','#bae6fd'],['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3'],['#f0fdf4','#16a34a','#dcfce7','#166534','#86efac'],['#1e293b','#38bdf8','#334155','#e0f2fe','#475569'],['#fafaf9','#78716c','#e7e5e4','#44403c','#d6d3d1']] },
+  'Cold':         { typo:'airy',     badge:'🥶', stickers:['🥶','❄️','🧣','☃️'], words:['brrrr!','freezing','chilly'], bg:'linear-gradient(135deg,#e0f2fe,#f0f9ff,#cffafe)', colors:[['#ecfeff','#0284c7','#cffafe','#0c4a6e','#7dd3fc'],['#f8fafc','#38bdf8','#e2e8f0','#0f172a','#bae6fd'],['#eff6ff','#2563eb','#dbeafe','#1e3a8a','#93c5fd'],['#082f49','#7dd3fc','#0c4a6e','#e0f2fe','#0369a1'],['#f0f9ff','#06b6d4','#e0f2fe','#0e7490','#a5f3fc'],['#0f172a','#67e8f9','#1e293b','#cffafe','#334155']] },
+  'Hot':          { typo:'strong',   badge:'🥵', stickers:['🥵','☀️','🔥','🥤'], words:['so hot!','melting','scorcher'], bg:'linear-gradient(135deg,#fed7aa,#fca5a5,#fde047)', colors:[['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c'],['#fefce8','#dc2626','#fef08a','#991b1b','#fca5a5'],['#fff1f2','#e11d48','#fecdd3','#9f1239','#fb7185'],['#431407','#fb923c','#7c2d12','#fed7aa','#9a3412'],['#fef2f2','#ea580c','#fee2e2','#9a3412','#fdba74'],['#fffbeb','#d97706','#fde68a','#92400e','#fbbf24']] },
+  'Disgusted':    { typo:'minimal',  badge:'🤢', stickers:['🤢','🍋','🌿','🙄'], words:['yuck!','no thanks','ugh'], bg:'linear-gradient(135deg,#ecfccb,#d9f99d,#f0fdf4)', colors:[['#f7fee7','#4d7c0f','#d9f99d','#365314','#a3e635'],['#f0fdf4','#15803d','#bbf7d0','#14532d','#86efac'],['#1a2614','#84cc16','#2f3e24','#d9f99d','#3f6212'],['#fefce8','#65a30d','#ecfccb','#3f6212','#bef264'],['#f0fdfa','#0f766e','#ccfbf1','#115e59','#99f6e4'],['#1e241b','#65a30d','#2f382a','#ecfccb','#3f6212']] },
+  'Mischievous':  { typo:'playful',  badge:'😈', stickers:['😈','😏','🔥','🃏'], words:['cheeky!','plot twist','sneaky'], bg:'linear-gradient(135deg,#2e1065,#4c1d95,#831843)', colors:[['#190b2e','#c084fc','#3b0764','#f3e8ff','#6b21a8'],['#240b1d','#f43f5e','#500724','#fbcfe8','#9d174d'],['#faf5ff','#9333ea','#e9d5ff','#581c87','#d8b4fe'],['#181028','#a855f7','#2e1065','#e9d5ff','#4c1d95'],['#fdf4ff','#c026d3','#f5d0fe','#701a75','#e879f9'],['#130d24','#e879f9','#3b0764','#fae8ff','#701a75']] },
+  'Spooky':       { typo:'mystic',   badge:'👻', stickers:['👻','🎃','🦇','🕸️'], words:['BOO!','spooky','haunted'], bg:'linear-gradient(160deg,#090712,#2e1065,#1c1917)', colors:[['#120d1d','#a855f7','#2e1065','#e9d5ff','#4c1d95'],['#1f1410','#f97316','#431407','#fed7aa','#7c2d12'],['#0d1117','#22d3ee','#161b22','#a5f3fc','#30363d'],['#18122b','#c084fc','#2e1065','#f3e8ff','#4c1d95'],['#1c1917','#fb923c','#292524','#ffedd5','#44403c'],['#0f0d1a','#e879f9','#2e1065','#fae8ff','#4c1d95']] },
+  'Love':         { typo:'romantic', badge:'❤️', stickers:['❤️','💖','💘','🌹'], words:['with love','endless','heart'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3'],['#fdf2f8','#db2777','#fbcfe8','#9d174d','#f9a8d4'],['#2a0c16','#fb7185','#881337','#fda4af','#9f1239'],['#fff0f6','#f43f5e','#fbcfe8','#9f1239','#fda4af'],['#faf5ff','#ec4899','#f3e8ff','#831843','#f472b6'],['#fff5f7','#be123c','#ffe4e6','#881337','#fda4af']] },
+  'Broken Heart': { typo:'romantic', badge:'💔', stickers:['💔','🥀','🌧️','🖤'], words:['heartbreak','shattered','mending'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337'],['#241b20','#f43f5e','#3f2c36','#fecdd3','#5c404e'],['#131124','#a855f7','#2e1065','#e9d5ff','#4c1d95'],['#fff1f2','#be123c','#fecdd3','#881337','#fda4af'],['#18181b','#f43f5e','#27272a','#fecdd3','#3f3f46'],['#27090e','#fb7185','#4c0519','#ffe4e6','#881337']] },
+  'Motivation':   { typo:'strong',   badge:'💯', stickers:['💯','🔥','🚀','🏆'], words:['100%','level up!','crush it!'], bg:'linear-gradient(135deg,#fef08a,#fed7aa,#bbf7d0)', colors:[['#fffbeb','#d97706','#fef08a','#78350f','#fbbf24'],['#f0fdf4','#16a34a','#dcfce7','#14532d','#86efac'],['#0f172a','#f59e0b','#1e293b','#fef08a','#334155'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c'],['#eff6ff','#2563eb','#dbeafe','#1e3a8a','#93c5fd'],['#18181b','#facc15','#27272a','#fef9c3','#3f3f46']] },
+  'Party':        { typo:'festive',  badge:'🎉', stickers:['🎉','🎈','🥳','🎂'], words:['party time!','woo!','confetti'], bg:'conic-gradient(from 45deg,#ff5fa2,#ffd93d,#4cd7f6,#9b5de5,#ff5fa2)', colors:[['#fff4fb','#ff2e93','#ffe14d','#9b5de5','#ffc4e1'],['#fdf4ff','#d946ef','#fde047','#86198f','#f0abfc'],['#181028','#38bdf8','#3b0764','#fde047','#701a75'],['#fffbeb','#f97316','#fde047','#9a3412','#fdba74'],['#ecfeff','#ec4899','#cffafe','#0e7490','#f9a8d4'],['#fefce8','#8b5cf6','#fef08a','#5b21b6','#c4b5fd']] },
+  'Hope':         { typo:'airy',     badge:'🌈', stickers:['🌈','🌅','🕊️','✨'], words:['new dawn','bright ahead','hopeful'], bg:'linear-gradient(135deg,#e0f2fe,#dcfce7,#fae8ff)', colors:[['#f0fdf4','#0ea5e9','#bbf7d0','#0369a1','#7dd3fc'],['#fffbeb','#8b5cf6','#fef08a','#5b21b6','#c4b5fd'],['#f0f9ff','#10b981','#e0f2fe','#047857','#6ee7b7'],['#fdf4ff','#0284c7','#fae8ff','#0369a1','#bae6fd'],['#fefce8','#0d9488','#fef9c3','#0f766e','#99f6e4'],['#eff6ff','#ec4899','#dbeafe','#1d4ed8','#f9a8d4']] },
+  'Dreamy':       { typo:'mystic',   badge:'⭐', stickers:['⭐','🌙','☁️','✨'], words:['daydream','starlight','floating'], bg:'linear-gradient(135deg,#f3e8ff,#e0e7ff,#fce7f3)', colors:[['#faf5ff','#a855f7','#e9d5ff','#581c87','#d8b4fe'],['#17112e','#c084fc','#3b0764','#f3e8ff','#6b21a8'],['#eef2ff','#818cf8','#e0e7ff','#3730a3','#c7d2fe'],['#fdf2f8','#e879f9','#fbcfe8','#86198f','#f0abfc'],['#0f172a','#a78bfa','#1e1b4b','#ddd6fe','#312e81'],['#f0f9ff','#c084fc','#e0f2fe','#6b21a8','#d8b4fe']] },
+  'Calm Night':   { typo:'mystic',   badge:'🌙', stickers:['🌙','✨','🦉','🌌'], words:['starry night','serene','moonbeam'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#60a5fa','#1e1b4b','#bae6fd','#312e81'],['#131129','#a78bfa','#2e1065','#e9d5ff','#4c1d95'],['#091526','#2dd4bf','#0f2942','#ccfbf1','#164e63'],['#16122b','#f472b6','#2e1065','#fbcfe8','#4c1d95'],['#0c1324','#93c5fd','#172554','#dbeafe','#1e3a8a'],['#111827','#c084fc','#1f2937','#f3e8ff','#374151']] }
+};
+
+// Build 300+ distinct reusable palettes across all emotion keys
+var FULL_PALETTE_LIBRARY = {};
+var ALL_PALETTES_FLAT = [];
+
+(function buildMassivePaletteLibrary() {
+  var keys = Object.keys(EMOTION_SEEDS);
+  var variants = [
+    { suffix: 'Pastel Mist',    paperShift: 0 },
+    { suffix: 'Vibrant Pop',    paperShift: 0 },
+    { suffix: 'Soft Sunset',    paperShift: 1 },
+    { suffix: 'Ocean Breeze',   paperShift: 2 },
+    { suffix: 'Forest Canopy',  paperShift: 3 },
+    { suffix: 'Midnight Velvet',paperShift: 4 },
+    { suffix: 'Golden Hour',    paperShift: 5 },
+    { suffix: 'Frosted Glass',  paperShift: 0 }
+  ];
+  var extraAccents = [
+    '#0ea5e9', '#ec4899', '#10b981', '#f59e0b',
+    '#8b5cf6', '#ef4444', '#14b8a6', '#f97316'
+  ];
+
+  keys.forEach(function(emKey, kIdx) {
+    var seed = EMOTION_SEEDS[emKey];
+    var list = [];
+    for (var v = 0; v < variants.length; v++) {
+      var baseCol = seed.colors[(kIdx + v) % seed.colors.length];
+      var paper = baseCol[0];
+      var acc = v < seed.colors.length ? baseCol[1] : extraAccents[(kIdx + v) % extraAccents.length];
+      var hl = baseCol[2];
+      var tc = baseCol[3];
+      var line = baseCol[4];
+      var ink = pickReadableInk(paper, null);
+      if (contrastRatio(paper, tc) < 3.0) tc = ink;
+      var btnBg = hl;
+      var btnFg = pickReadableInk(btnBg, '#18181b');
+      var selBg = acc;
+      var selFg = pickReadableInk(selBg, '#ffffff');
+      var shd = relLuminance(paper) > 0.36 ? 'rgba(15, 23, 42, 0.18)' : 'rgba(0, 0, 0, 0.45)';
+      var typo = TYPO[seed.typo] || TYPO.playful;
+
+      var palObj = {
+        id: emKey.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + v,
+        emotion: emKey,
+        styleName: emKey + ' · ' + variants[v].suffix,
+        paper: paper,
+        ink: ink,
+        acc: acc,
+        hl: hl,
+        tc: tc,
+        line: line,
+        btnBg: btnBg,
+        btnFg: btnFg,
+        bdr: ink,
+        shd: shd,
+        selBg: selBg,
+        selFg: selFg,
+        fontBody: typo.body,
+        fontHead: typo.head,
+        fontDt: typo.dt,
+        ls: typo.ls,
+        lh: typo.lh,
+        fw: typo.fw,
+        deskBg: seed.bg,
+        badge: seed.badge,
+        stickers: seed.stickers.slice(),
+        scribble: seed.words[(kIdx + v) % seed.words.length]
+      };
+      list.push(palObj);
+      ALL_PALETTES_FLAT.push(palObj);
+    }
+    FULL_PALETTE_LIBRARY[emKey] = list;
+  });
+})();
+
+function getUsedPalettes() {
+  try { return JSON.parse(gs(K.usedPal) || '{}'); } catch(e) { return {}; }
+}
+function recordUsedPalette(emKey, palId) {
+  var map = getUsedPalettes();
+  var arr = Array.isArray(map[emKey]) ? map[emKey] : [];
+  arr = arr.filter(function(id){ return id !== palId; });
+  arr.push(palId);
+  map[emKey] = arr.slice(-6);
+  ss(K.usedPal, JSON.stringify(map));
+}
+
+function selectPaletteForEmotion(emotionName, seedId, rotate) {
+  var emKey = FULL_PALETTE_LIBRARY[emotionName] ? emotionName : 'Happy';
+  var pool = FULL_PALETTE_LIBRARY[emKey];
+  var usedMap = getUsedPalettes();
+  var recent = Array.isArray(usedMap[emKey]) ? usedMap[emKey] : [];
+  var fresh = pool.filter(function(p){ return recent.indexOf(p.id) === -1; });
+  if (!fresh.length) fresh = pool;
+
+  var idx = rotate
+    ? Math.floor(Math.random() * fresh.length)
+    : Math.abs((Number(seedId) || 1) * 2654435761) % fresh.length;
+
+  var chosen = Object.assign({}, fresh[idx]);
+  chosen.scribble = EMOTION_SEEDS[emKey].words[(Math.abs(Number(seedId) || 0) + idx) % EMOTION_SEEDS[emKey].words.length];
+  recordUsedPalette(emKey, chosen.id);
+  return chosen;
+}
+
+function paletteStyleAttr(P) {
+  return ' style="' +
+    '--paper:' + esc(P.paper) + ';' +
+    '--ink:' + esc(P.ink) + ';' +
+    '--acc:' + esc(P.acc) + ';' +
+    '--hl:' + esc(P.hl) + ';' +
+    '--tc:' + esc(P.tc) + ';' +
+    '--line:' + esc(P.line) + ';' +
+    '--btn-bg:' + esc(P.btnBg) + ';' +
+    '--btn-fg:' + esc(P.btnFg) + ';' +
+    '--bdr:' + esc(P.bdr) + ';' +
+    '--shd:' + esc(P.shd) + ';' +
+    '--sel-bg:' + esc(P.selBg) + ';' +
+    '--sel-fg:' + esc(P.selFg) + ';' +
+    '--font-body:' + esc(P.fontBody) + ';' +
+    '--font-head:' + esc(P.fontHead) + ';' +
+    '--font-dt:' + esc(P.fontDt) + ';' +
+    '--ls:' + esc(P.ls) + ';' +
+    '--lh:' + esc(P.lh) + ';' +
+    '--fw:' + esc(P.fw) + '"';
+}
+
+/* ==========================================================================
+   3. WINDOWS 11 FLUENT EMOJI PICKER & EMOTION MAPPING
    ========================================================================== */
 var EP_STORAGE = 'win11_emoji_recents_v1';
 var EP_CATEGORIES = [
@@ -333,45 +606,111 @@ var EP_CATEGORIES = [
   { id: 'symbols', icon: '❤️', label: 'Symbols' },
   { id: 'flags', icon: '🚩', label: 'Flags' }
 ];
+
 var EMOTION_RULES = [
-  { emotion: 'Heartbroken', theme: 'sad', keys: ['broken heart', 'wilted', 'crushed', 'heartbreak', '💔', '🥀'] },
-  { emotion: 'Celebration', theme: 'party', keys: ['party', 'confetti', 'birthday', 'champagne', 'balloon', 'tada', 'celebrat', 'firework', '🥳', '🎉', '🎊', '🎂'] },
-  { emotion: 'Love', theme: 'love', keys: ['love', 'heart', 'kiss', 'romance', 'cupid', 'affection', 'adore', 'crush', '😍', '🥰', '😘', '❤️', '💖', '💘', '💝', '💕', '💞'] },
-  { emotion: 'Funny', theme: 'party', keys: ['joy', 'tears of joy', 'rofl', 'laugh', 'haha', 'lol', 'funny', 'clown', 'zany', '😂', '🤣', '😹', '🤪'] },
-  { emotion: 'Angry', theme: 'angry', keys: ['angry', 'rage', 'mad', 'fury', 'cursing', 'swear', 'annoyed', 'pouting', 'devil', '😡', '🤬', '😠', '💢', '👿'] },
-  { emotion: 'Sad', theme: 'sad', keys: ['sad', 'cry', 'sob', 'tear', 'frown', 'grief', 'disappointed', 'worried', 'pleading', 'downcast', '😢', '😭', '☹️', '🙁', '😞', '😔', '🥺', '😿'] },
-  { emotion: 'Sick', theme: 'sad', keys: ['sick', 'ill', 'fever', 'thermometer', 'bandage', 'hurt', 'nausea', 'vomit', 'sneeze', 'mask', 'dizzy', '🤒', '🤕', '🤢', '🤮', '🤧', '😷', '🥴'] },
-  { emotion: 'Sleepy', theme: 'night', keys: ['sleep', 'tired', 'yawn', 'zzz', 'snore', 'bed', 'moon', 'night', 'dream', '😴', '🥱', '😪', '🛌', '🌙'] },
-  { emotion: 'Fear', theme: 'night', keys: ['fear', 'scared', 'scream', 'shock', 'anxious', 'nervous', 'ghost', 'skull', 'horror', '😨', '😱', '😰', '😥', '👻', '💀'] },
-  { emotion: 'Thinking', theme: 'school', keys: ['think', 'wonder', 'monocle', 'ponder', 'idea', 'question', 'study', 'book', 'brain', '🤔', '🧐', '🤨', '💡', '📚'] },
-  { emotion: 'Determined', theme: 'sport', keys: ['triumph', 'steam', 'determined', 'muscle', 'flex', 'fire', 'trophy', 'medal', 'win', 'gym', 'sport', '😤', '💪', '🔥', '🏆', '🥇'] },
-  { emotion: 'Confused', theme: 'rain', keys: ['confused', 'spiral', 'perplexed', 'shrug', 'upside', 'woozy', '😵', '😵‍💫', '😕', '🙃', '🤷'] },
-  { emotion: 'Excited', theme: 'party', keys: ['star-struck', 'excited', 'sunglasses', 'cool', 'rocket', 'sparkles', 'wow', 'amazing', '🤩', '😎', '🚀', '✨', '⚡'] },
-  { emotion: 'Calm', theme: 'nature', keys: ['relieved', 'calm', 'peace', 'zen', 'meditat', 'nature', 'leaf', 'flower', 'tea', '😌', '🧘', '🌿', '🍃', '🍵'] },
-  { emotion: 'Neutral', theme: 'school', keys: ['neutral', 'expressionless', 'blank', 'meh', 'unamused', 'rolling eyes', '😐', '😑', '😶', '🙄', '😒'] },
-  { emotion: 'Happy', theme: 'sunny', keys: ['smile', 'grin', 'happy', 'beam', 'blush', 'cheer', 'sun', 'joyful', '😊', '😄', '😁', '😀', '😃', '🙂', '😇'] }
+  { emotion: 'Broken Heart', keys: ['broken heart', 'heartbreak', '💔'] },
+  { emotion: 'Heartbroken',  keys: ['wilted', 'crushed', '🥀'] },
+  { emotion: 'Celebration',  keys: ['partying', 'confetti', 'tada', 'celebrat', 'firework', '🥳', '🎉', '🎊'] },
+  { emotion: 'Party',        keys: ['birthday', 'balloon', 'champagne', '🎂', '🎈'] },
+  { emotion: 'Love',         keys: ['heart', 'romance', 'cupid', 'adore', '❤️', '💖', '💘', '💝', '💕', '💞'] },
+  { emotion: 'Loved',        keys: ['smiling face with hearts', '🥰'] },
+  { emotion: 'Romantic',     keys: ['heart-eyes', '😍'] },
+  { emotion: 'Affection',    keys: ['kiss', 'affection', '😘', '😗', '😙', '😚'] },
+  { emotion: 'Laughing',     keys: ['rolling on the floor laughing', '🤣'] },
+  { emotion: 'Funny',        keys: ['tears of joy', 'laugh', 'haha', 'lol', 'funny', 'clown', 'zany', '😂', '😹', '🤪'] },
+  { emotion: 'Mischievous',  keys: ['imp', 'smiling face with horns', '😈', '👿'] },
+  { emotion: 'Furious',      keys: ['symbols on mouth', 'furious', '🤬'] },
+  { emotion: 'Angry',        keys: ['angry', 'rage', 'mad', 'fury', 'annoyed', 'pouting', '😡', '😠', '💢'] },
+  { emotion: 'Determined',   keys: ['steam from nose', 'triumph', 'determined', '😤'] },
+  { emotion: 'Motivation',   keys: ['hundred points', 'muscle', 'flex', 'trophy', 'medal', '💯', '💪', '🏆', '🥇'] },
+  { emotion: 'Mind Blown',   keys: ['exploding head', 'mind blown', '🤯'] },
+  { emotion: 'Amazed',       keys: ['star-struck', 'excited', '🤩'] },
+  { emotion: 'Cool',         keys: ['sunglasses', 'cool', '😎'] },
+  { emotion: 'Calm Night',   keys: ['new moon face', 'full moon', 'crescent moon', 'night', '🌙', '🌚', '🌛', '🌜'] },
+  { emotion: 'Sleepy',       keys: ['sleeping', 'sleepy', 'yawn', 'zzz', 'snore', '😴', '🥱', '😪'] },
+  { emotion: 'Relaxed',      keys: ['drooling', 'relaxed', '🤤'] },
+  { emotion: 'Peaceful',     keys: ['relieved', 'peace', 'calm', 'zen', 'meditat', '😌', '🧘', '🕊️'] },
+  { emotion: 'Blessed',      keys: ['halo', 'blessed', '😇'] },
+  { emotion: 'Lonely',       keys: ['pensive', 'lonely', '😔'] },
+  { emotion: 'Disappointed', keys: ['disappointed', 'sad but relieved', '😞', '😥'] },
+  { emotion: 'Sad',          keys: ['crying', 'loudly crying', 'sad', 'cry', 'sob', 'frown', 'worried', 'pleading', '😢', '😭', '☹️', '🙁', '🥺', '😿'] },
+  { emotion: 'Shock',        keys: ['screaming', 'astonished', 'shock', '😱', '😲'] },
+  { emotion: 'Fear',         keys: ['fearful', 'fear', 'scared', '😨'] },
+  { emotion: 'Nervous',      keys: ['anxious', 'sweat', 'nervous', '😰', '😅'] },
+  { emotion: 'Embarrassed',  keys: ['flushed', 'embarrassed', '😳'] },
+  { emotion: 'Curious',      keys: ['monocle', 'curious', '🧐'] },
+  { emotion: 'Thinking',     keys: ['thinking', 'think', 'wonder', '🤔'] },
+  { emotion: 'Confused',     keys: ['crossed-out eyes', 'spiral', 'confused', 'dizzy', '😵', '😵‍💫', '😕', '🙃'] },
+  { emotion: 'Sick',         keys: ['thermometer', 'nausea', 'vomit', 'sneeze', 'sick', 'ill', 'fever', '🤒', '🤢', '🤮', '🤧', '😷'] },
+  { emotion: 'Injured',      keys: ['bandage', 'injured', 'hurt', '🤕'] },
+  { emotion: 'Disgusted',    keys: ['disgusted', 'yuck', '🤢'] },
+  { emotion: 'Cold',         keys: ['cold face', 'freezing', 'cold', '🥶', '❄️'] },
+  { emotion: 'Hot',          keys: ['hot face', 'overheated', '🥵', '🔥'] },
+  { emotion: 'Spooky',       keys: ['ghost', 'skull', 'spooky', '👻', '💀'] },
+  { emotion: 'Hope',         keys: ['rainbow', 'sunrise', 'hope', '🌈', '🌅'] },
+  { emotion: 'Dreamy',       keys: ['star', 'sparkle', 'dreamy', '⭐', '🌟', '✨'] },
+  { emotion: 'Joyful',       keys: ['beaming', 'joyful', '😁'] },
+  { emotion: 'Cheerful',     keys: ['grinning face with smiling eyes', 'cheerful', '😄'] },
+  { emotion: 'Happy',        keys: ['smiling face with smiling eyes', 'grinning', 'happy', 'smile', '😊', '😀', '😃', '🙂'] }
 ];
-var CAT_THEME_MAP = {'smileys-emotion':'sunny','people-body':'sunny','animals-nature':'nature','food-drink':'food','activities':'sport','travel-places':'travel','objects':'school','symbols':'love','flags':'travel'};
+
+var CAT_DEFAULT_EMOTION = {
+  'smileys-emotion': 'Happy',
+  'people-body': 'Happy',
+  'animals-nature': 'Peaceful',
+  'food-drink': 'Relaxed',
+  'activities': 'Celebration',
+  'travel-places': 'Hope',
+  'objects': 'Thinking',
+  'symbols': 'Love',
+  'flags': 'Motivation'
+};
+
 var FALLBACK_EMOJIS = [
-  {e:'😀',n:'grinning face',c:'smileys-emotion',k:['happy','smile']},{e:'😄',n:'grinning face with smiling eyes',c:'smileys-emotion',k:['happy','joy']},
-  {e:'😁',n:'beaming face with smiling eyes',c:'smileys-emotion',k:['happy','grin']},{e:'😂',n:'face with tears of joy',c:'smileys-emotion',k:['funny','laugh','lol']},
-  {e:'🤣',n:'rolling on the floor laughing',c:'smileys-emotion',k:['funny','rofl']},{e:'😊',n:'smiling face with smiling eyes',c:'smileys-emotion',k:['happy','blush']},
-  {e:'🥰',n:'smiling face with hearts',c:'smileys-emotion',k:['love','adore']},{e:'😍',n:'smiling face with heart-eyes',c:'smileys-emotion',k:['love','crush']},
-  {e:'🤩',n:'star-struck',c:'smileys-emotion',k:['excited','wow']},{e:'😘',n:'face blowing a kiss',c:'smileys-emotion',k:['love','kiss']},
-  {e:'😌',n:'relieved face',c:'smileys-emotion',k:['calm','peace']},{e:'😴',n:'sleeping face',c:'smileys-emotion',k:['sleepy','tired']},
-  {e:'🤒',n:'face with thermometer',c:'smileys-emotion',k:['sick','fever']},{e:'🤕',n:'face with head-bandage',c:'smileys-emotion',k:['sick','hurt']},
-  {e:'🤔',n:'thinking face',c:'smileys-emotion',k:['thinking','wonder']},{e:'😐',n:'neutral face',c:'smileys-emotion',k:['neutral','meh']},
-  {e:'😑',n:'expressionless face',c:'smileys-emotion',k:['neutral','blank']},{e:'😨',n:'fearful face',c:'smileys-emotion',k:['fear','scared']},
-  {e:'😱',n:'face screaming in fear',c:'smileys-emotion',k:['fear','scream']},{e:'😢',n:'crying face',c:'smileys-emotion',k:['sad','cry']},
-  {e:'😭',n:'loudly crying face',c:'smileys-emotion',k:['sad','sob','heartbroken']},{e:'😤',n:'face with steam from nose',c:'smileys-emotion',k:['determined','triumph']},
-  {e:'😠',n:'angry face',c:'smileys-emotion',k:['angry','mad']},{e:'😡',n:'enraged face',c:'smileys-emotion',k:['angry','rage']},
-  {e:'🤬',n:'face with symbols on mouth',c:'smileys-emotion',k:['angry','swear']},{e:'😵',n:'face with crossed-out eyes',c:'smileys-emotion',k:['confused','dizzy']},
-  {e:'🥳',n:'partying face',c:'smileys-emotion',k:['celebration','party']},{e:'😎',n:'smiling face with sunglasses',c:'smileys-emotion',k:['excited','cool']},
-  {e:'👋',n:'waving hand',c:'people-body',k:['hello','hi']},{e:'🐶',n:'dog face',c:'animals-nature',k:['dog','pet']},
-  {e:'🍕',n:'pizza',c:'food-drink',k:['food','pizza']},{e:'⚽',n:'soccer ball',c:'activities',k:['sport','football']},
-  {e:'✈️',n:'airplane',c:'travel-places',k:['travel','flight']},{e:'💡',n:'light bulb',c:'objects',k:['idea','thinking']},
-  {e:'❤️',n:'red heart',c:'symbols',k:['love','heart']},{e:'💔',n:'broken heart',c:'symbols',k:['heartbroken','sad']},
-  {e:'🎉',n:'party popper',c:'activities',k:['celebration','party']},{e:'🚩',n:'triangular flag',c:'flags',k:['flag']}
+  {e:'😊',n:'smiling face with smiling eyes',c:'smileys-emotion',k:['happy','blush']},
+  {e:'😄',n:'grinning face with smiling eyes',c:'smileys-emotion',k:['cheerful','happy','joy']},
+  {e:'😁',n:'beaming face with smiling eyes',c:'smileys-emotion',k:['joyful','happy','grin']},
+  {e:'🤣',n:'rolling on the floor laughing',c:'smileys-emotion',k:['funny','laughing','rofl']},
+  {e:'😂',n:'face with tears of joy',c:'smileys-emotion',k:['funny','laugh','lol']},
+  {e:'🥰',n:'smiling face with hearts',c:'smileys-emotion',k:['loved','love','adore']},
+  {e:'😍',n:'smiling face with heart-eyes',c:'smileys-emotion',k:['romantic','love','crush']},
+  {e:'😘',n:'face blowing a kiss',c:'smileys-emotion',k:['affection','love','kiss']},
+  {e:'😎',n:'smiling face with sunglasses',c:'smileys-emotion',k:['cool','chill']},
+  {e:'🤩',n:'star-struck',c:'smileys-emotion',k:['amazed','excited','wow']},
+  {e:'😌',n:'relieved face',c:'smileys-emotion',k:['peaceful','calm']},
+  {e:'😇',n:'smiling face with halo',c:'smileys-emotion',k:['blessed','angel']},
+  {e:'😴',n:'sleeping face',c:'smileys-emotion',k:['sleepy','tired','zzz']},
+  {e:'🤤',n:'drooling face',c:'smileys-emotion',k:['relaxed','yummy']},
+  {e:'😢',n:'crying face',c:'smileys-emotion',k:['sad','cry','tear']},
+  {e:'😭',n:'loudly crying face',c:'smileys-emotion',k:['heartbroken','sad','sob']},
+  {e:'😔',n:'pensive face',c:'smileys-emotion',k:['lonely','sad']},
+  {e:'😞',n:'disappointed face',c:'smileys-emotion',k:['disappointed','sad']},
+  {e:'😡',n:'enraged face',c:'smileys-emotion',k:['angry','mad','rage']},
+  {e:'🤬',n:'face with symbols on mouth',c:'smileys-emotion',k:['furious','angry']},
+  {e:'😤',n:'face with steam from nose',c:'smileys-emotion',k:['determined','triumph']},
+  {e:'😨',n:'fearful face',c:'smileys-emotion',k:['fear','scared']},
+  {e:'😰',n:'anxious face with sweat',c:'smileys-emotion',k:['nervous','anxious']},
+  {e:'😱',n:'face screaming in fear',c:'smileys-emotion',k:['shock','fear','scream']},
+  {e:'😳',n:'flushed face',c:'smileys-emotion',k:['embarrassed','shy']},
+  {e:'🤔',n:'thinking face',c:'smileys-emotion',k:['thinking','wonder']},
+  {e:'🧐',n:'face with monocle',c:'smileys-emotion',k:['curious','inspect']},
+  {e:'😵',n:'face with crossed-out eyes',c:'smileys-emotion',k:['confused','dizzy']},
+  {e:'🤯',n:'exploding head',c:'smileys-emotion',k:['mind blown','shock']},
+  {e:'🥳',n:'partying face',c:'smileys-emotion',k:['celebration','party']},
+  {e:'🤒',n:'face with thermometer',c:'smileys-emotion',k:['sick','fever']},
+  {e:'🤕',n:'face with head-bandage',c:'smileys-emotion',k:['injured','hurt']},
+  {e:'🥶',n:'cold face',c:'smileys-emotion',k:['cold','freezing']},
+  {e:'🥵',n:'hot face',c:'smileys-emotion',k:['hot','heat']},
+  {e:'🤢',n:'nauseated face',c:'smileys-emotion',k:['disgusted','sick']},
+  {e:'😈',n:'smiling face with horns',c:'smileys-emotion',k:['mischievous','imp']},
+  {e:'👻',n:'ghost',c:'smileys-emotion',k:['spooky','halloween']},
+  {e:'❤️',n:'red heart',c:'symbols',k:['love','heart']},
+  {e:'💔',n:'broken heart',c:'symbols',k:['broken heart','heartbroken']},
+  {e:'💯',n:'hundred points',c:'symbols',k:['motivation','score']},
+  {e:'🎉',n:'party popper',c:'activities',k:['party','celebration']},
+  {e:'🌈',n:'rainbow',c:'travel-places',k:['hope','color']},
+  {e:'⭐',n:'star',c:'travel-places',k:['dreamy','night']},
+  {e:'🌙',n:'crescent moon',c:'travel-places',k:['calm night','sleepy']}
 ];
 
 function classifyEmoji(ch, name, keywords, cat) {
@@ -379,10 +718,10 @@ function classifyEmoji(ch, name, keywords, cat) {
   for (var i = 0; i < EMOTION_RULES.length; i++) {
     var rule = EMOTION_RULES[i];
     for (var j = 0; j < rule.keys.length; j++) {
-      if (hay.indexOf(rule.keys[j]) !== -1) return { emotion: rule.emotion, theme: rule.theme };
+      if (hay.indexOf(rule.keys[j]) !== -1) return rule.emotion;
     }
   }
-  return { emotion: 'Expressive', theme: CAT_THEME_MAP[cat] || 'sunny' };
+  return CAT_DEFAULT_EMOTION[cat] || 'Happy';
 }
 
 var EmojiPicker = (function() {
@@ -395,7 +734,7 @@ var EmojiPicker = (function() {
   panel.className = 'w11-ep-panel';
   panel.setAttribute('role', 'dialog');
   panel.setAttribute('aria-label', 'Windows Emoji and Emotion Picker');
-  var quickEm = ['Happy', 'Sad', 'Angry', 'Love', 'Excited', 'Funny', 'Calm', 'Sleepy', 'Thinking', 'Celebration'];
+  var quickEm = ['Happy', 'Cheerful', 'Joyful', 'Funny', 'Laughing', 'Loved', 'Romantic', 'Cool', 'Amazed', 'Peaceful', 'Sleepy', 'Sad', 'Heartbroken', 'Angry', 'Furious', 'Determined', 'Fear', 'Thinking', 'Confused', 'Mind Blown', 'Celebration', 'Sick', 'Cold', 'Hot', 'Spooky', 'Hope', 'Dreamy', 'Calm Night'];
   panel.innerHTML =
     '<div class="w11-ep-header">' +
       '<div class="w11-ep-search-wrap">' +
@@ -429,7 +768,6 @@ var EmojiPicker = (function() {
       t.setAttribute('aria-selected', act);
     });
   }
-
   function renderBatch() {
     if (renderedCount >= filtered.length) return;
     var end = Math.min(filtered.length, renderedCount + BATCH);
@@ -448,7 +786,6 @@ var EmojiPicker = (function() {
     gridEl.appendChild(frag);
     renderedCount = end;
   }
-
   function setFocus(idx, scroll) {
     if (!filtered.length) return;
     while (idx >= renderedCount && renderedCount < filtered.length) renderBatch();
@@ -467,7 +804,6 @@ var EmojiPicker = (function() {
       emPill.textContent = it.emotion;
     }
   }
-
   function applyFilter() {
     var q = sInput.value.trim().toLowerCase();
     if (q) {
@@ -476,7 +812,7 @@ var EmojiPicker = (function() {
     } else if (activeCat === 'recent') {
       titleEl.textContent = 'Recently Used';
       filtered = recents.map(function(ch){
-        return emojiMap.get(ch) || Object.assign({ e: ch, n: 'recent emoji', c: 'smileys-emotion', k: [] }, classifyEmoji(ch, '', [], 'smileys-emotion'));
+        return emojiMap.get(ch) || { e: ch, n: 'recent emoji', c: 'smileys-emotion', k: [], emotion: classifyEmoji(ch, '', [], 'smileys-emotion') };
       });
     } else {
       var cObj = EP_CATEGORIES.find(function(c){ return c.id === activeCat; });
@@ -494,24 +830,15 @@ var EmojiPicker = (function() {
     renderBatch();
     setFocus(0, false);
   }
-
   function commit(item) {
     recents = [item.e].concat(recents.filter(function(x){ return x !== item.e; })).slice(0, 24);
     ss(EP_STORAGE, JSON.stringify(recents));
-    setSelectedMood(item.e, item);
+    setSelectedMood(item.e, item.emotion);
     close();
   }
 
-  sInput.addEventListener('input', function(){
-    clearBtn.style.display = sInput.value.trim() ? 'block' : 'none';
-    applyFilter();
-  });
-  clearBtn.addEventListener('click', function(){
-    sInput.value = '';
-    clearBtn.style.display = 'none';
-    applyFilter();
-    sInput.focus();
-  });
+  sInput.addEventListener('input', function(){ clearBtn.style.display = sInput.value.trim() ? 'block' : 'none'; applyFilter(); });
+  clearBtn.addEventListener('click', function(){ sInput.value = ''; clearBtn.style.display = 'none'; applyFilter(); sInput.focus(); });
   panel.querySelector('.w11-ep-chips').addEventListener('click', function(e){
     var ch = e.target.closest('.w11-ep-chip');
     if (!ch) return;
@@ -528,13 +855,8 @@ var EmojiPicker = (function() {
     updateTabs();
     applyFilter();
   });
-  bodyEl.addEventListener('scroll', function(){
-    if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 80) renderBatch();
-  });
-  gridEl.addEventListener('mouseover', function(e){
-    var b = e.target.closest('.w11-ep-item');
-    if (b) setFocus(Number(b.dataset.idx), false);
-  });
+  bodyEl.addEventListener('scroll', function(){ if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 80) renderBatch(); });
+  gridEl.addEventListener('mouseover', function(e){ var b = e.target.closest('.w11-ep-item'); if (b) setFocus(Number(b.dataset.idx), false); });
   gridEl.addEventListener('click', function(e){
     var b = e.target.closest('.w11-ep-item');
     if (!b) return;
@@ -592,13 +914,11 @@ var EmojiPicker = (function() {
     setTimeout(function(){ sInput.focus(); }, 40);
   }
   function close() { panel.classList.remove('open'); isOpen = false; }
-  function getMeta(ch) {
-    if (emojiMap.has(ch)) return emojiMap.get(ch);
-    var m = classifyEmoji(ch, '', [], 'smileys-emotion');
-    return { e: ch, n: 'emoji', emotion: m.emotion, theme: m.theme };
+  function getEmotion(ch) {
+    if (emojiMap.has(ch)) return emojiMap.get(ch).emotion;
+    return classifyEmoji(ch, '', [], 'smileys-emotion');
   }
 
-  // Load full Unicode 15.1 dataset
   (async function loadAllEmojis() {
     var groupMap = ['smileys-emotion','people-body','people-body','animals-nature','food-drink','travel-places','activities','objects','symbols','flags'];
     var raw = null;
@@ -618,21 +938,20 @@ var EmojiPicker = (function() {
         if (item.group === undefined || item.group === 2) return;
         var cat = groupMap[item.group] || 'symbols';
         var tags = Array.isArray(item.tags) ? item.tags : [];
-        var meta = classifyEmoji(item.unicode, item.label || '', tags, cat);
+        var em = classifyEmoji(item.unicode, item.label || '', tags, cat);
         var entry = {
-          e: item.unicode, n: item.label || '', c: cat, k: tags,
-          emotion: meta.emotion, theme: meta.theme,
-          searchStr: (item.unicode + ' ' + (item.label||'') + ' ' + tags.join(' ') + ' ' + meta.emotion).toLowerCase()
+          e: item.unicode, n: item.label || '', c: cat, k: tags, emotion: em,
+          searchStr: (item.unicode + ' ' + (item.label||'') + ' ' + tags.join(' ') + ' ' + em).toLowerCase()
         };
         emojis.push(entry);
         emojiMap.set(entry.e, entry);
       });
     } else {
       emojis = FALLBACK_EMOJIS.map(function(item){
-        var meta = classifyEmoji(item.e, item.n, item.k, item.c);
+        var em = classifyEmoji(item.e, item.n, item.k, item.c);
         var entry = Object.assign({}, item, {
-          emotion: meta.emotion, theme: meta.theme,
-          searchStr: (item.e + ' ' + item.n + ' ' + item.k.join(' ') + ' ' + meta.emotion).toLowerCase()
+          emotion: em,
+          searchStr: (item.e + ' ' + item.n + ' ' + item.k.join(' ') + ' ' + em).toLowerCase()
         });
         emojiMap.set(entry.e, entry);
         return entry;
@@ -641,45 +960,76 @@ var EmojiPicker = (function() {
     if (isOpen) applyFilter();
   })();
 
-  return { open: open, close: close, toggle: function(el){ isOpen ? close() : open(el); }, getMeta: getMeta };
+  return { open: open, close: close, toggle: function(el){ isOpen ? close() : open(el); }, getEmotion: getEmotion };
 })();
 
-function setSelectedMood(emojiChar, metaObj) {
-  var meta = metaObj || EmojiPicker.getMeta(emojiChar);
+function setSelectedMood(emojiChar, emotionLabel) {
+  var em = emotionLabel || EmojiPicker.getEmotion(emojiChar);
   $('#fm').value = emojiChar;
   $('#fm-icon').textContent = emojiChar;
-  $('#fm-badge').textContent = meta.emotion;
+  $('#fm-badge').textContent = em;
 }
 $('#fm-btn').addEventListener('click', function(){ EmojiPicker.toggle(this); });
 
 /* ==========================================================================
-   DIARY LOGIC & THEME ENGINE
+   4. EMOTION-DRIVEN PAGE GENERATOR & DESK SYNC
    ========================================================================== */
-var bgMode=gs('diary_bg')||'auto',bgImg=gs('diary_bgimg')||'',curBg,smp;
-function autoD(e){
- var t=' '+((e.title||'')+' '+(e.text||'')).toLowerCase().replace(/[^a-z ]/g,' ').replace(/ +/g,' ')+' ',th='';
- for(var i=0;i<KW.length&&!th;i++){KW[i][1].split(' ').forEach(function(w){if(!th&&t.indexOf(' '+w+' ')>-1)th=KW[i][0]})}
- if(!th){
-  var meta = EmojiPicker.getMeta(e.mood || '😊');
-  th = meta.theme || 'sunny';
- }
- return{theme:th,stickers:TH[th][9].split(' '),scribble:['lol','BOOM!','yay!','whoa!','meh.','zzz','hehe','woohoo!'][(e.id||0)%8]}
+function generatePageStyle(entry, rotate) {
+  var em = entry.emotion || EmojiPicker.getEmotion(entry.mood || '😊');
+  var pal = selectPaletteForEmotion(em, entry.id || Date.now(), !!rotate);
+  return {
+    emotion: em,
+    paletteId: pal.id,
+    styleName: pal.styleName,
+    palette: pal,
+    stickers: pal.stickers,
+    scribble: pal.scribble
+  };
 }
-function decor(D,T){var s=D.stickers||[];return '<span class="bd">'+esc(T[7].repeat(14))+'</span><span class="st st0">'+esc(s[0]||'⭐')+'</span><span class="st st1">'+esc(s[1]||'')+'</span><span class="st st2">'+esc(s[2]||'')+'</span><span class="st st3">'+esc(s[3]||'')+'</span><span class="sc">'+esc(D.scribble||'')+'</span>'}
-function setBg(k){if(k===curBg)return;var b=$('#bg'),d=$('#deco');function paint(){b.style.background=k==='photo'?'url('+bgImg+') center/cover no-repeat':TH[k][8];d.textContent=k==='photo'?'':TH[k][6]}if(curBg===undefined){paint();curBg=k;return}curBg=k;b.style.opacity=0;d.style.opacity=0;setTimeout(function(){if(curBg!==k)return;paint();b.style.opacity=1;d.style.opacity=1},350)}
-function applyBg(){var k='sunny';if(!open)k=bgMode==='auto'?'sunny':bgMode;else if(bgMode!=='auto')k=bgMode;else{var r=pages[2*f],l=pages[2*f-1],p=(r&&r.t==='e')?r:(l&&l.t==='e')?l:null;if(p)k=(p.e.design||autoD(p.e)).theme}if(k==='photo'&&!bgImg)k='sunny';if(k!=='photo'&&!TH[k])k='sunny';setBg(k)}
-async function aiDesign(e){var d=null;
- try{
-  if(smp===undefined)smp=(typeof claude!=='undefined'&&claude.use)?await claude.use('sample'):null;
-  if(smp){
-   var r=await smp.json('You are the art director of a goofy teenage boy’s scrapbook diary. Read the diary entry and design that day’s page. Reply with ONLY a JSON object: {"theme":"<one of '+Object.keys(TH).join(', ')+'>","stickers":["e1","e2","e3","e4"],"scribble":"<2-3 lowercase goofy words>","title":"<short funny title>"}. The stickers are 4 different single emojis that match what happened in the story. Pick the theme that best matches the feeling and events of the day.\n\nEntry title: '+(e.title||'(none)')+'\nMood emoji: '+e.mood+'\nEntry: '+(e.text||'').slice(0,1500));
-   if(r&&TH[r.theme]){d={theme:r.theme,stickers:(Array.isArray(r.stickers)?r.stickers:[]).map(function(x){return Array.from(String(x)).slice(0,4).join('')}).filter(Boolean).slice(0,4),scribble:String(r.scribble||'').slice(0,24),title:String(r.title||'').slice(0,60),ai:1}}
+
+var bgMode = gs('diary_bg') || 'auto', bgImg = gs('diary_bgimg') || '', curBg;
+function setBg(cssVal, decoText) {
+  var sig = cssVal + '|' + (decoText || '');
+  if (sig === curBg) return;
+  var b = $('#bg'), d = $('#deco');
+  function paint() {
+    b.style.background = cssVal;
+    d.textContent = decoText || '';
   }
- }catch(x){if(x&&x.code==='not_granted')smp=false}
- if(!d){d=autoD(e);}
- var pool=TH[d.theme][9].split(' ');while(d.stickers.length<4)d.stickers.push(pool[d.stickers.length%pool.length]);
- return d}
-function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  if (curBg === undefined) { paint(); curBg = sig; return; }
+  curBg = sig; b.style.opacity = 0; d.style.opacity = 0;
+  setTimeout(function(){
+    if (curBg !== sig) return;
+    paint(); b.style.opacity = 1; d.style.opacity = 1;
+  }, 320);
+}
+
+function applyBg() {
+  if (bgMode === 'photo' && bgImg) {
+    setBg('url(' + bgImg + ') center/cover no-repeat', '');
+    return;
+  }
+  if (bgMode !== 'auto' && FULL_PALETTE_LIBRARY[bgMode]) {
+    var p0 = FULL_PALETTE_LIBRARY[bgMode][0];
+    setBg(p0.deskBg, p0.stickers.join(' ') + ' ' + p0.badge);
+    return;
+  }
+  if (!open) {
+    var h0 = FULL_PALETTE_LIBRARY.Happy[0];
+    setBg(h0.deskBg, '😊 ☀️ 🌻 💛');
+    return;
+  }
+  var r = pages[2*f], l = pages[2*f-1], pg = (r && r.t === 'e') ? r : ((l && l.t === 'e') ? l : null);
+  if (pg) {
+    var stObj = pg.e.design || generatePageStyle(pg.e, false);
+    var pal = stObj.palette || selectPaletteForEmotion(stObj.emotion, pg.e.id, false);
+    setBg(pal.deskBg, pal.stickers.join(' ') + ' ' + pal.badge);
+  } else {
+    var defP = FULL_PALETTE_LIBRARY.Happy[0];
+    setBg(defP.deskBg, '😊 ☀️ 🌻 💛');
+  }
+}
+
 function toast(t){var e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){e.style.display='none'},3200)}
 async function hash(s){try{var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('diary:'+s));return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0')}).join('')}catch(e){return btoa(unescape(encodeURIComponent('diary:'+s)))}}
 function fmt(d){try{return new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
@@ -691,7 +1041,8 @@ function coverHTML(){
  :'<input type="password" id="pw" placeholder="invent a password" autocomplete="off"><input id="pw0" placeholder="what’s your name?" autocomplete="off" maxlength="24"><input id="pw2" placeholder="hint (so you don’t forget, dummy)" autocomplete="off"><button class="gbtn" data-a="create">LOCK IT UP!</button><br><button class="link" data-a="restore">📂 I have a backup file — restore it</button>')+
   '<div class="msg" id="msg"></div></div></div>';
 }
-function go(n,instant){
+
+function go(n){
  f=Math.max(0,Math.min(N,n));
  document.querySelectorAll('.leaf').forEach(function(el,i){
   el.classList.toggle('fl',i<f);
@@ -702,6 +1053,7 @@ function go(n,instant){
  $('#ind').textContent=f<=1?'cover':f>=N?'the end':'spread '+f+' / '+(N-1);
  applyBg();
 }
+
 function fit(){
  var s=Math.min(1,(innerWidth-16)/880,(innerHeight-120)/560);
  var st=$('#stage');st.style.transform='scale('+s+')';
@@ -715,6 +1067,7 @@ function showEntry(id){
  if(idx<0)return;
  var l=Math.floor(idx/2);go(idx%2?l+1:l);
 }
+
 function thumbs(){$('#th').innerHTML=photos.map(function(s,i){return '<img src="'+s+'" alt="" title="tap to remove" data-a="rm" data-i="'+i+'">'}).join('')}
 function shrink(file,mx){return new Promise(function(res){
  var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
@@ -754,11 +1107,18 @@ document.addEventListener('click',async function(ev){
  else if(a==='adel'){aud=null;showAud()}
  else if(a==='aplay')playAud(aud&&aud.blob?aud:{id:editId});
  else if(a==='play')playAud({id:t.dataset.id});
- else if(a==='redo'){var ee=entries.find(function(e){return e.id==t.dataset.id});if(!ee)return;t.disabled=true;toast('✨ Redesigning this page…');ee.design=await aiDesign(ee);persist();showEntry(ee.id)}
+ else if(a==='redo'){
+  var ee=entries.find(function(e){return e.id==t.dataset.id});if(!ee)return;
+  t.disabled=true;
+  ee.design=generatePageStyle(ee,true);
+  delete PG[ee.id];
+  persist();showEntry(ee.id);
+  toast('🎨 ' + ee.design.styleName);
+ }
  else if(a==='read'){if(!entries.length){toast('No pages written yet — start with your first entry!');return}go(1)}
  else if(a==='edit')openModal(entries.find(function(e){return e.id==t.dataset.id}));
  else if(a==='del'){
-  if(t.dataset.sure){entries=entries.filter(function(e){return e.id!=t.dataset.id});aDel('a_'+t.dataset.id);persist();var c=f;build();go(c)}
+  if(t.dataset.sure){entries=entries.filter(function(e){return e.id!=t.dataset.id});aDel('a_'+t.dataset.id);delete PG[t.dataset.id];persist();var c=f;build();go(c)}
   else{t.dataset.sure=1;t.textContent='sure?'}
  }
  else if(a==='rm'){photos.splice(+t.dataset.i,1);thumbs()}
@@ -767,54 +1127,37 @@ document.addEventListener('click',async function(ev){
   var text=$('#fx').value.trim();
   if(!text&&!photos.length){toast('Write something or add a photo first.');return}
   var moodVal=$('#fm').value||'😊';
-  var rec={id:editId||Date.now(),date:$('#fd').value,title:$('#ft').value.trim(),text:text,mood:moodVal,photos:photos,design:null};
+  var emLabel=EmojiPicker.getEmotion(moodVal);
+  var prevEntry=editId?entries.find(function(x){return x.id===editId}):null;
+  var moodChanged=prevEntry && prevEntry.mood !== moodVal;
+  var rec={
+    id:editId||Date.now(),
+    date:$('#fd').value,
+    title:$('#ft').value.trim(),
+    text:text,
+    mood:moodVal,
+    emotion:emLabel,
+    photos:photos,
+    design:(prevEntry && !moodChanged && prevEntry.design) ? prevEntry.design : null
+  };
+  if(!rec.design){
+    rec.design=generatePageStyle(rec, $('#ai').checked);
+  }
   if(editId)entries=entries.map(function(e){return e.id===editId?rec:e});else entries.push(rec);
+  delete PG[rec.id];
   EmojiPicker.close();
   $('#modal').classList.remove('on');
-  if($('#ai').checked){t.disabled=true;rec.design=await aiDesign(rec);if(!rec.title&&rec.design.title)rec.title=rec.design.title;t.disabled=false}
-  else{rec.design=autoD(rec);}
   await saveAud(rec);persist();showEntry(rec.id);
  }
  else if(a==='lock'){open=false;$('#nav').classList.add('hide');go(0);setTimeout(build,1200)}
 });
+
 document.addEventListener('keydown',function(e){
  if(e.key==='Enter'&&document.activeElement&&/^pw2?$/.test(document.activeElement.id)){var b=document.querySelector('.cover .gbtn');if(b)b.click()}
  if(!open||$('#modal').classList.contains('on'))return;
  if(e.key==='ArrowRight')go(f+1);if(e.key==='ArrowLeft')go(f-1);
  if(e.key==='Escape')$('#lb').classList.remove('on');
 });
-(function(){
- var st=document.createElement('style');
- st.textContent='#pdfx input,#pdfx button,#pdfx .msg{display:none!important}#pdfx *{animation:none!important}';
- document.head.appendChild(st);
- var b=document.createElement('button');b.textContent='📄 PDF';b.title='Save the diary as a PDF';
- var ind=document.getElementById('ind');ind.parentNode.insertBefore(b,ind);
- b.addEventListener('click',function(){makePDF()});
-})();
-function loadJS(u){return new Promise(function(res,rej){var el=document.createElement('script');el.src=u;el.onload=res;el.onerror=function(){rej(new Error('load'))};document.head.appendChild(el)})}
-async function makePDF(){
- try{
-  toast('Making your PDF… ⏳');
-  if(!window.jspdf)await loadJS(window.JSPDF_URL||'https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js');
-  if(!window.htmlToImage)await loadJS(window.H2I_URL||'https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js');
-  try{await document.fonts.ready}catch(x){}
-  var host=document.createElement('div');host.id='pdfx';host.style.cssText='position:fixed;left:-5000px;top:0;width:440px;height:560px;pointer-events:none';
-  host.innerHTML='<div style="position:relative;width:440px;height:560px;overflow:hidden"></div>';document.body.appendChild(host);
-  var box=host.firstChild,doc=null,fcss,list=pages.map(function(p,i){return{p:p,i:i}}).filter(function(x){return x.p.t==='cover'||x.p.t==='end'||x.p.t==='e'});
-  try{
-   for(var k=0;k<list.length;k++){
-    toast('Making page '+(k+1)+' of '+list.length+'…');
-    var x=list[k];box.innerHTML=x.p.t==='cover'?coverHTML():pageHTML(x.p,x.i);
-    await Promise.all([].slice.call(box.querySelectorAll('img')).map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r})}));
-    if(fcss===undefined){try{fcss=await htmlToImage.getFontEmbedCSS(box)}catch(e){fcss=''}}
-    var url=await htmlToImage.toJpeg(box,{pixelRatio:2,quality:.93,width:440,height:560,backgroundColor:'#ffffff',fontEmbedCSS:fcss});
-    if(!doc)doc=new jspdf.jsPDF({unit:'px',format:[440,560],orientation:'portrait',hotfixes:['px_scaling']});else doc.addPage([440,560],'portrait');
-    doc.addImage(url,'JPEG',0,0,440,560);
-   }
-  }finally{host.remove()}
-  doc.save('My-Diary.pdf');toast('Saved as My-Diary.pdf ✔');
- }catch(err){toast('Couldn’t make the PDF — check your internet and try again.')}
-}
 
 function unlock(){open=true;$('#nav').classList.remove('hide');var idx=pages.findIndex(function(p){return p.t==='new'});var l=Math.floor(idx/2);go(idx%2?l+1:l)}
 var PG={},mz,aud=null,recObj=null,dictObj=null,dictOn=false,curA;
@@ -838,16 +1181,18 @@ async function toggleRec(){
   iv=setInterval(function(){var b=$('#recb');if(b)b.textContent='⏹ Stop · '+fd2(Math.round((Date.now()-t0)/1000))},500);$('#recb').textContent='⏹ Stop · 0:00';
  }catch(x){toast('Can’t use the microphone here. Allow it, or open the diary in its own tab.')}}
 function toggleDict(){if(!dictObj){toast('Speech-to-text isn’t available here — use “Record voice note” instead.');return}if(dictOn){dictObj.stop();return}dictObj.start().catch(function(){toast('Microphone permission wasn’t given.')})}
+
 function openModal(e){
  editId=e?e.id:null;photos=e&&e.photos?e.photos.slice():[];aud=e&&e.audio?{keep:true,dur:e.audio.dur}:null;stopRec();
  $('#mt').textContent=e?'Edit this page':'Today’s page';
  $('#fd').value=e?e.date:new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
  $('#ft').value=e?e.title:'';$('#fx').value=e?e.text:'';
- setSelectedMood(e&&e.mood?e.mood:'😊');
+ setSelectedMood(e&&e.mood?e.mood:'😊', e&&e.emotion);
  $('#fp').value='';
  thumbs();showAud();$('#modal').classList.add('on')
 }
-function chunkKey(e){return [e.text,e.title,(e.photos||[]).length,e.audio?1:0].join('|')}
+
+function chunkKey(e){return [e.text,e.title,e.mood,e.design&&e.design.paletteId,(e.photos||[]).length,e.audio?1:0].join('|')}
 function paginate(e){
  var c=PG[e.id],key=chunkKey(e);if(c&&c.k===key)return c.v;
  mz=mz||document.getElementById('mz');var zi=mz.firstChild;
@@ -862,17 +1207,24 @@ function paginate(e){
   if(!rest)break}
  (e.photos||[]).forEach(function(s){var cur=out[out.length-1];if(fits(out.length===1,cur.t,cur.p.concat([s])))cur.p.push(s);else out.push({t:'',p:[s]})});
  zi.innerHTML='';PG[e.id]={k:key,v:out};return out}
+
 function pageHTML(p,i){
  var side=i%2?'L':'R';
  if(p.t==='end')return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span contenteditable="true" spellcheck="false" oninput="try{localStorage.setItem(\'diary_name\',this.textContent.slice(0,24))}catch(e){}" style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0;outline:none">'+esc(gs('diary_name')==null?'Vishnu':gs('diary_name'))+'</span><br><small style="font-size:16px">(no peeking!! 🙈)</small></div></div>';
  if(p.t==='new')return '<div class="face page '+side+'"><div class="in"><div class="newp" style="margin:auto">Blank page!! Go wild ✏️💥<br><button class="big" data-a="new">✎ Write today’s entry</button><br><button class="big" data-a="read" style="background:#e9dcc0;color:#5a1f31;font-size:20px">📖 Read the diary</button></div></div></div>';
- var e=p.e,c=p.c,first=p.k===0,D=e.design||autoD(e),T=TH[D.theme]||TH.sunny,s=D.stickers||[];
- var st=' style="--paper:'+T[0]+';--ink:'+T[1]+';--acc:'+T[2]+';--hl:'+T[3]+';--tc:'+T[4]+';--line:'+T[5]+'"';
- var h=first?'<div class="dt">'+esc(fmt(e.date))+'</div><h2>'+esc(e.title||'Untitled')+'</h2>'+(e.audio?'<button class="vn" data-a="play" data-id="'+e.id+'">▶ 🎙️ voice note</button>':''):'<div class="dt sm">'+esc(fmt(e.date))+' · continued</div>';
+ var e=p.e,c=p.c,first=p.k===0;
+ var D=e.design||generatePageStyle(e,false);
+ var P=D.palette||selectPaletteForEmotion(D.emotion,e.id,false);
+ var s=D.stickers||P.stickers||['⭐','✨','💫','🎈'];
+ var st=paletteStyleAttr(P);
+ var emLabel=e.emotion||D.emotion||'Happy';
+ var h=first?'<div class="dt">'+esc(fmt(e.date))+' · '+esc(emLabel)+'</div><h2>'+esc(e.title||'Untitled')+'</h2>'+(e.audio?'<button class="vn" data-a="play" data-id="'+e.id+'">▶ 🎙️ voice note</button>':''):'<div class="dt sm">'+esc(fmt(e.date))+' · '+esc(emLabel)+' · continued</div>';
  var sl=first?'<span class="mood">'+esc(e.mood||'')+'</span>':'';
  for(var q=0;q<4;q++)sl+='<span class="st">'+esc(s[(q+p.k)%4]||'⭐')+'</span>';
  sl+='<span class="sc">'+esc(D.scribble||'')+'</span>';
- return '<div class="face page '+side+'"'+st+'><div class="in">'+h+(c.t?'<div class="tx">'+esc(c.t)+'</div>':'')+(c.p.length?'<div class="ph">'+c.p.map(function(x){return '<span class="pic"><img src="'+x+'" alt="photo"></span>'}).join('')+'</div>':'')+'</div><span class="bd">'+esc(T[7].repeat(12))+'</span><div class="stp">'+sl+'</div>'+(first?'<div class="acts"><button data-a="edit" data-id="'+e.id+'">edit</button><button data-a="redo" data-id="'+e.id+'">✨ redesign</button><button data-a="del" data-id="'+e.id+'">delete</button></div>':'')+'<span class="pn">'+(i-1)+'</span></div>'}
+ return '<div class="face page '+side+'"'+st+'><div class="in">'+h+(c.t?'<div class="tx">'+esc(c.t)+'</div>':'')+(c.p.length?'<div class="ph">'+c.p.map(function(x){return '<span class="pic"><img src="'+x+'" alt="photo"></span>'}).join('')+'</div>':'')+'</div><span class="bd">'+esc((P.badge||'✨').repeat(12))+'</span><div class="stp">'+sl+'</div>'+(first?'<div class="acts"><button data-a="edit" data-id="'+e.id+'">edit</button><button data-a="redo" data-id="'+e.id+'">🎨 new palette</button><button data-a="del" data-id="'+e.id+'">delete</button></div>':'')+'<span class="pn">'+(i-1)+'</span></div>';
+}
+
 function build(){
  var s=entries.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:a.id-b.id});
  pages=[{t:'cover'},{t:'end'}];
@@ -880,7 +1232,8 @@ function build(){
  pages.push({t:'new'});if(pages.length%2)pages.push({t:'blank'});
  N=pages.length/2;var h='';
  for(var l=0;l<N;l++){var a=2*l,b=2*l+1,front=pages[a].t==='cover'?coverHTML():pageHTML(pages[a],a),back=pages[b].t==='blank'?'<div class="face page L back"></div>':pageHTML(pages[b],b).replace('class="face','class="face back');h+='<div class="leaf" data-l="'+l+'">'+front+back+'</div>'}
- $('#book').innerHTML=h;go(f,true)}
+ $('#book').innerHTML=h;go(f)}
+
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="rfile" accept=".json,application/json" hidden><div id="pwm" style="position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px"><div class="card"><h3 id="pwt"></h3><input type="password" id="pwi" autocomplete="off" placeholder="diary password"><div class="row"><button class="big" style="font-size:18px;margin:0;flex:1" data-pw="ok">OK</button><button class="ghost" data-pw="no">Cancel</button></div></div></div>');
 var pwRes=null;
 function askPw(t){return new Promise(function(res){$('#pwt').textContent=t;$('#pwi').value='';$('#pwm').style.display='flex';setTimeout(function(){$('#pwi').focus()},50);pwRes=res})}
@@ -911,7 +1264,7 @@ async function doRestore(file){try{
  var inc=JSON.parse(ls.diary_entries||'[]'),have={},add=0;entries.forEach(function(e){have[e.id]=1});
  for(var i=0;i<inc.length;i++){var e=inc[i];if(!have[e.id]){entries.push(e);add++;var d=o.audio&&o.audio[e.id];if(d)await aPut('a_'+e.id,d2b(d))}}
  persist();PG={};build();toast('📂 Restored '+add+' page(s)!'+(adopt?' Your password is now the one from the backup.':''))}catch(x){toast('Couldn’t restore that file.')}}
- document.body.insertAdjacentHTML('beforeend','<style>#mnu{position:fixed;display:none;z-index:60;background:#fffef5;border:3px solid #222;border-radius:14px;box-shadow:4px 4px 0 #222;padding:6px;min-width:190px;flex-direction:column;gap:2px}#mnu.on{display:flex}#mnu button{font-family:"Patrick Hand",cursive;font-size:17px;font-weight:700;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;color:#222}#mnu button:hover{background:#ffe14d}</style><div id="mnu"><button data-a="drive">☁️ Save to Google Drive</button><button data-a="backup">💾 Download backup</button><button data-a="restore">📂 Restore backup</button><button data-a="email">✉️ Email backup</button></div>');
+document.body.insertAdjacentHTML('beforeend','<style>#mnu{position:fixed;display:none;z-index:60;background:#fffef5;border:3px solid #222;border-radius:14px;box-shadow:4px 4px 0 #222;padding:6px;min-width:190px;flex-direction:column;gap:2px}#mnu.on{display:flex}#mnu button{font-family:"Patrick Hand",cursive;font-size:17px;font-weight:700;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;color:#222}#mnu button:hover{background:#ffe14d}</style><div id="mnu"><button data-a="drive">☁️ Save to Google Drive</button><button data-a="backup">💾 Download backup</button><button data-a="restore">📂 Restore backup</button><button data-a="email">✉️ Email backup</button></div>');
 document.addEventListener('click',function(ev){var m=$('#mnu'),t=ev.target.closest('[data-a]');if(t&&t.dataset.a==='menu'){var r=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(innerWidth-200,r.left-70))+'px';m.style.bottom=(innerHeight-r.top+8)+'px';m.classList.toggle('on')}else m.classList.remove('on')});
 async function mkBackup(){
  var pw=await askPw('Type your diary password to lock this backup 🔒');if(pw==null)return null;
@@ -937,9 +1290,30 @@ async function doEmail(){try{
  var w=window.open(u,'_blank');
  toast(w?'Backup downloaded — attach '+r.name+' in the Gmail tab, then press Send.':'Backup downloaded — open Gmail and attach '+r.name+'.')
 }catch(x){toast('Couldn’t make the backup.')}}
-fit();(function(){var s=$('#bgsel'),h='<option value="auto">✨ Auto desk (matches my page)</option>';Object.keys(TH).forEach(function(k){h+='<option value="'+k+'">'+TH[k][7]+' '+k+'</option>'});h+='<option value="photo">🖼️ My own photo</option>';s.innerHTML=h;s.value=bgMode;s.onchange=function(){if(s.value==='photo'&&!bgImg){$('#bgfile').click();s.value=bgMode;return}bgMode=s.value;ss('diary_bg',bgMode);applyBg()};$('#bgfile').onchange=async function(){var fl=this.files[0];if(!fl)return;var d=await shrink(fl,1400);if(!d)return;if(!ss('diary_bgimg',d)){toast('That photo is too big to save — try a smaller one.');return}bgImg=d;bgMode='photo';ss('diary_bg','photo');s.value='photo';curBg=undefined;applyBg()}})();build();
+
+fit();
+(function(){
+ var s=$('#bgsel'),h='<option value="auto">✨ Auto (matches each page’s emotion)</option>';
+ Object.keys(FULL_PALETTE_LIBRARY).forEach(function(k){
+  var p=FULL_PALETTE_LIBRARY[k][0];
+  h+='<option value="'+k+'">'+p.badge+' '+k+'</option>';
+ });
+ h+='<option value="photo">🖼️ My own photo</option>';
+ s.innerHTML=h;s.value=bgMode;
+ s.onchange=function(){
+  if(s.value==='photo'&&!bgImg){$('#bgfile').click();s.value=bgMode;return}
+  bgMode=s.value;ss('diary_bg',bgMode);curBg=undefined;applyBg();
+ };
+ $('#bgfile').onchange=async function(){
+  var fl=this.files[0];if(!fl)return;
+  var d=await shrink(fl,1400);if(!d)return;
+  if(!ss('diary_bgimg',d)){toast('That photo is too big to save — try a smaller one.');return}
+  bgImg=d;bgMode='photo';ss('diary_bg','photo');s.value='photo';curBg=undefined;applyBg();
+ };
+})();
+
+build();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){PG={};build()});
-try{if(typeof claude!=='undefined'&&claude.use)claude.use('dictation').then(function(d){dictObj=d||null;if(d){d.onFinal(function(r){var x=$('#fx');x.value+=(x.value&&x.value.slice(-1)!==' '?' ':'')+r.text});d.onState(function(r){dictOn=r.state==='listening';var b=$('#dictb');if(b)b.textContent=dictOn?'⏹ Stop speaking':'🎤 Speak to type'})}}).catch(function(){dictObj=null})}catch(x){}
 setTimeout(function(){var i=$('#pw');if(i)i.focus()},300);
 })();
 </script>
