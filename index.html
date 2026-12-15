@@ -1,3507 +1,1485 @@
 <!DOCTYPE html>
-
 <html lang="en">
-
 <head>
-
 <meta charset="utf-8">
-
-<meta name="viewport" content="width=device-width,initial-scale=1">
-
-<title>My Super Secret Diary</title>
-
-<link rel="preconnect" href="https://fonts.googleapis.com">
-
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Caveat:wght@500;700&family=Handlee&family=Indie+Flower&family=Kalam:wght@400;700&family=Patrick+Hand&family=Shadows+Into+Light&display=swap" rel="stylesheet">
-
+<title>My Secret Diary</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Caveat:wght@500;700&family=Kalam:wght@400;700&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
 <style>
-
-  :root {
-
-    --pen-font: 'Caveat', cursive;
-
-    --pen-size: 23px;
-
-    --pen-lh: 30px;
-
-    --pen-ls: 0.25px;
-
-    --pen-weight: 500;
-
-  }
-
-
-
-  * { box-sizing: border-box; }
-
-  html, body {
-
-    height: 100%; margin: 0; overflow: hidden;
-
-    font-family: var(--pen-font);
-
-    -webkit-font-smoothing: antialiased;
-
-    color: #222;
-
-  }
-
-  body { display: flex; flex-direction: column; align-items: center; justify-content: center; user-select: none; }
-
-
-
-  /* Full-Screen Dynamic Background & Multi-Layout Decorative Layer */
-
-  #bg {
-
-    position: fixed; inset: 0; z-index: -2;
-
-    background: linear-gradient(135deg, #fef08a, #fdba74, #fef9c3);
-
-    transition: opacity 0.24s ease-out;
-
-  }
-
-  #deco-stage {
-
-    position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-
-    transition: opacity 0.24s ease-out;
-
-  }
-
-  .deco-item {
-
-    position: absolute;
-
-    transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
-
-    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.14));
-
-    user-select: none;
-
-    line-height: 1;
-
-    animation: decoFloat var(--dur, 5s) ease-in-out infinite alternate;
-
-    animation-delay: var(--del, 0s);
-
-  }
-
-  @keyframes decoFloat {
-
-    0%   { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translateY(0px) scale(1); }
-
-    100% { transform: translate(-50%, -50%) rotate(calc(var(--rot, 0deg) + 6deg)) translateY(-9px) scale(1.05); }
-
-  }
-
-
-
-  #holder { position: relative; display: flex; align-items: center; justify-content: center; }
-
-  #stage { width: 880px; height: 560px; perspective: 2600px; transform-origin: center center; flex-shrink: 0; }
-
-
-
-  /* 3D Book Spine & Realism */
-
-  #book {
-
-    width: 100%; height: 100%; position: relative;
-
-    transform-style: preserve-3d;
-
-    transition: transform 0.78s cubic-bezier(0.22, 0.61, 0.36, 1);
-
-  }
-
-  #book::before {
-
-    content: ""; position: absolute; top: 8px; bottom: 8px; left: 4px; width: 432px;
-
-    border-radius: 16px 4px 4px 16px;
-
-    background: linear-gradient(180deg, #e7dfc8, #d8ceb4);
-
-    border: 2px solid #222;
-
-    box-shadow: -6px 14px 28px rgba(0, 0, 0, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
-
-    opacity: 0; pointer-events: none;
-
-    transition: opacity 0.45s ease;
-
-  }
-
-  #book.is-open::before { opacity: 1; }
-
-
-
-  #book::after {
-
-    content: ""; position: absolute; top: 8px; bottom: 8px; right: 4px; width: 432px;
-
-    border-radius: 4px 16px 16px 4px;
-
-    background: linear-gradient(180deg, #e7dfc8, #d8ceb4);
-
-    border: 2px solid #222;
-
-    box-shadow: 6px 14px 28px rgba(0, 0, 0, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
-
-    pointer-events: none;
-
-  }
-
-
-
-  #spine-crease {
-
-    position: absolute; top: 6px; bottom: 6px; left: 50%; width: 32px; margin-left: -16px;
-
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.16) 44%, rgba(0, 0, 0, 0.34) 50%, rgba(0, 0, 0, 0.16) 56%, rgba(0, 0, 0, 0) 100%);
-
-    pointer-events: none; z-index: 999;
-
-    opacity: 0; transition: opacity 0.45s ease;
-
-  }
-
-  #book.is-open #spine-crease { opacity: 1; }
-
-
-
-  /* Realistic Leaf Flipping */
-
-  .leaf {
-
-    position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
-
-    transform-origin: 0 50%;
-
-    transform-style: preserve-3d;
-
-    transition: transform 0.85s cubic-bezier(0.25, 0.8, 0.25, 1);
-
-    will-change: transform;
-
-  }
-
-  .leaf.fl { transform: rotateY(-180deg); }
-
-
-
-  .face {
-
-    position: absolute; inset: 0;
-
-    backface-visibility: hidden; -webkit-backface-visibility: hidden;
-
-    border-radius: 6px 16px 16px 6px;
-
-    overflow: hidden;
-
-    box-shadow: inset 18px 0 24px -18px rgba(0, 0, 0, 0.25), 2px 6px 14px rgba(0, 0, 0, 0.18);
-
-    transition: box-shadow 0.4s ease;
-
-  }
-
-  .face.back {
-
-    transform: rotateY(180deg);
-
-    border-radius: 16px 6px 6px 16px;
-
-    box-shadow: inset -18px 0 24px -18px rgba(0, 0, 0, 0.25), -2px 6px 14px rgba(0, 0, 0, 0.18);
-
-  }
-
-  .leaf.turning .face { box-shadow: inset 24px 0 34px -16px rgba(0, 0, 0, 0.35), 14px 18px 34px rgba(0, 0, 0, 0.34); }
-
-  .leaf.turning .face.back { box-shadow: inset -24px 0 34px -16px rgba(0, 0, 0, 0.35), -14px 18px 34px rgba(0, 0, 0, 0.34); }
-
-
-
-  /* Cover */
-
-  .cover {
-
-    background: radial-gradient(circle at 22% 18%, #ffbe0b 0, #ff6b35 38%, #d62828 100%);
-
-    border: 4px solid #222;
-
-    box-shadow: inset 14px 0 0 #1b4332, inset 18px 0 0 #222, inset 0 0 24px #0004;
-
-    display: flex; align-items: center; justify-content: center;
-
-  }
-
-  .cover .frame {
-
-    margin-left: 16px; width: 344px; padding: 24px 20px 20px;
-
-    background: #fff8d6; border: 3px dashed #222; border-radius: 18px;
-
-    text-align: center; box-shadow: 5px 5px 0 #222; transform: rotate(-1.2deg);
-
-    position: relative; z-index: 2;
-
-  }
-
-  .cover h1 { font-family: 'Bangers', cursive; font-size: 40px; letter-spacing: 2px; line-height: 1; margin: 0 0 4px; color: #ff3d6e; text-shadow: 2px 2px 0 #222; }
-
-  .cover .sub { font-size: 19px; color: #333; margin-bottom: 14px; font-weight: 700; }
-
-  .stamp {
-
-    position: absolute; top: 18px; right: 16px;
-
-    font-family: 'Bangers', cursive; font-size: 18px; letter-spacing: 2px;
-
-    color: #c1121f; border: 3px solid #c1121f; padding: 2px 8px;
-
-    border-radius: 6px; transform: rotate(11deg); background: #fff8d6cc;
-
-  }
-
-  .stk { position: absolute; font-size: 32px; filter: drop-shadow(2px 2px 0 #222); pointer-events: none; }
-
-  .s1 { top: 16px; left: 30px; transform: rotate(-14deg); }
-
-  .s2 { bottom: 20px; left: 28px; transform: rotate(12deg); }
-
-  .s3 { bottom: 18px; right: 22px; transform: rotate(-10deg); }
-
-  .s4 { top: 62px; left: 22px; font-size: 24px; transform: rotate(16deg); }
-
-  .s5 { bottom: 64px; right: 20px; font-size: 24px; transform: rotate(-18deg); }
-
-
-
-  .cover input {
-
-    width: 100%; padding: 8px 12px; font-family: inherit; font-size: 21px;
-
-    border: 3px solid #222; border-radius: 10px; background: #fff;
-
-    text-align: center; outline: none; margin-bottom: 9px;
-
-  }
-
-  .cover input:focus { background: #e0fbfc; }
-
-  .gbtn {
-
-    font-family: 'Bangers', cursive; font-size: 23px; letter-spacing: 1.5px;
-
-    padding: 7px 24px; background: #06d6a0; color: #111;
-
-    border: 3px solid #222; border-radius: 12px; box-shadow: 3px 3px 0 #222; cursor: pointer;
-
-  }
-
-  .gbtn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #222; }
-
-  .link { background: none; border: none; font-family: inherit; font-size: 17px; color: #555; text-decoration: underline; cursor: pointer; margin-top: 8px; }
-
-  .msg { min-height: 22px; color: #d62828; font-weight: 700; font-size: 18px; margin-top: 6px; }
-
-
-
-  /* Inner Pages & Dynamic Font Variables */
-
-  .page {
-
-    --paper: #fffef5; --ink: #222; --acc: #ff3d6e; --hl: #ffe14d; --tc: #5a1f31;
-
-    --line: #b9d6f2; --btn-bg: #ffe14d; --btn-fg: #222; --bdr: #222;
-
-    --shd: rgba(0, 0, 0, 0.16); --sel-bg: #ff3d6e; --sel-fg: #ffffff;
-
-    background: var(--paper); color: var(--ink);
-
-    border: 3px solid var(--bdr); padding: 20px 26px 46px 34px;
-
-    display: flex; flex-direction: column;
-
-    font-family: var(--pen-font);
-
-  }
-
-  .page.L { padding: 20px 34px 46px 26px; }
-
-  .page .in {
-
-    flex: 1; overflow: hidden; display: flex; flex-direction: column; min-height: 0;
-
-    background: repeating-linear-gradient(transparent, transparent 27px, var(--line) 27px, var(--line) 28px);
-
-  }
-
-  .page .dt { font-size: 15px; font-weight: 700; color: var(--acc); line-height: 20px; }
-
-  .page .dt.sm { opacity: 0.72; margin-bottom: 4px; }
-
-  .page h2 { font-size: 27px; line-height: 30px; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 2px dashed var(--acc); word-break: break-word; color: var(--tc); }
-
-  .page .tx {
-
-    font-family: var(--pen-font);
-
-    font-size: var(--pen-size);
-
-    line-height: var(--pen-lh);
-
-    letter-spacing: var(--pen-ls);
-
-    font-weight: var(--pen-weight);
-
-    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
-
-    user-select: text;
-
-    color: var(--ink);
-
-  }
-
-  .page .tx::selection, .page h2::selection { background: var(--sel-bg); color: var(--sel-fg); }
-
-
-
-  .page .ph { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; align-items: flex-start; }
-
-  .page .pic { background: #fff; padding: 5px 5px 15px; border: 2px solid var(--bdr); box-shadow: 2px 3px 0 var(--shd); transform: rotate(-1.5deg); }
-
-  .page .pic:nth-child(even) { transform: rotate(1.8deg); }
-
-  .page .pic img { display: block; max-width: 155px; max-height: 112px; object-fit: cover; cursor: zoom-in; }
-
-
-
-  .stp { position: absolute; right: 14px; top: 14px; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; z-index: 2; }
-
-  .stp .mood { font-size: 29px; filter: drop-shadow(1px 2px 0 var(--shd)); }
-
-  .stp .st { font-size: 18px; transform: rotate(9deg); }
-
-  .stp .st:nth-child(odd) { transform: rotate(-11deg); }
-
-  .stp .sc {
-
-    font-size: 13px; font-weight: 700; color: var(--tc);
-
-    background: var(--hl); border: 1.5px solid var(--bdr);
-
-    padding: 0 6px; border-radius: 8px; transform: rotate(-5deg);
-
-    max-width: 84px; text-align: center; line-height: 1.15; margin-top: 2px;
-
-    box-shadow: 1px 1px 0 var(--shd);
-
-  }
-
-  .bd { position: absolute; left: 32px; right: 32px; bottom: 26px; text-align: center; font-size: 13px; letter-spacing: 5px; opacity: 0.55; pointer-events: none; overflow: hidden; white-space: nowrap; }
-
-
-
-  .pn { position: absolute; bottom: 10px; right: 16px; font-size: 15px; opacity: 0.7; font-weight: 700; }
-
-  .page.L .pn { right: auto; left: 16px; }
-
-  .acts { position: absolute; bottom: 9px; left: 18px; display: flex; gap: 6px; z-index: 3; }
-
-  .page.L .acts { left: auto; right: 18px; }
-
-  .acts button, .vn {
-
-    font-family: var(--pen-font); font-size: 15px; font-weight: 700;
-
-    background: var(--btn-bg); color: var(--btn-fg);
-
-    border: 2px solid var(--bdr); border-radius: 8px;
-
-    padding: 1px 8px; cursor: pointer; box-shadow: 1.5px 1.5px 0 var(--shd);
-
-  }
-
-  .acts button:hover, .vn:hover { filter: brightness(1.06); transform: translateY(-1px); }
-
-  .acts button:active, .vn:active { transform: translate(1px, 1px); box-shadow: none; }
-
-  .vn { align-self: flex-start; margin: 2px 0 4px; display: inline-flex; align-items: center; gap: 5px; }
-
-
-
-  .newp { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; font-size: 26px; font-weight: 700; }
-
-  .big {
-
-    font-family: var(--pen-font); font-size: 23px; font-weight: 700;
-
-    padding: 9px 22px; background: #06d6a0; color: #111;
-
-    border: 3px solid #222; border-radius: 14px; box-shadow: 3px 3px 0 #222; cursor: pointer;
-
-  }
-
-  .big:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #222; }
-
-  .endp { background: repeating-linear-gradient(45deg, #ffd166, #ffd166 14px, #ffe699 14px, #ffe699 28px); border: 3px solid #222; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 25px; font-weight: 700; padding: 20px; }
-
-
-
-  /* Bottom Navigation */
-
-  #nav { display: flex; align-items: center; gap: 8px; margin-top: 10px; z-index: 10; flex-wrap: wrap; justify-content: center; }
-
-  #nav.hide { visibility: hidden; }
-
-  #nav button, #nav select {
-
-    font-family: var(--pen-font); font-size: 18px; font-weight: 700;
-
-    padding: 5px 12px; background: #fffef5; border: 3px solid #222;
-
-    border-radius: 12px; box-shadow: 2px 2px 0 #222; cursor: pointer; color: #222;
-
-  }
-
-  #nav button:active { transform: translate(2px, 2px); box-shadow: none; }
-
-  #nav .add { background: #06d6a0; }
-
-  #nav span { background: #fffef5cc; border: 2px solid #222; border-radius: 10px; padding: 3px 10px; font-size: 17px; font-weight: 700; }
-
-
-
-  /* Modal & Entry Editor */
-
-  #modal { position: fixed; inset: 0; background: #0009; display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px; }
-
-  #modal.on { display: flex; }
-
-  .card { width: 100%; max-width: 520px; background: #fffef5; border: 4px solid #222; border-radius: 18px; box-shadow: 6px 6px 0 #222; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; max-height: 92vh; overflow-y: auto; }
-
-  .card h3 { font-family: 'Bangers', cursive; font-size: 28px; letter-spacing: 1px; margin: 0; color: #ff3d6e; }
-
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-
-  .card input, .card textarea {
-
-    font-family: var(--pen-font);
-
-    font-size: var(--pen-size);
-
-    line-height: var(--pen-lh);
-
-    letter-spacing: var(--pen-ls);
-
-    font-weight: var(--pen-weight);
-
-    padding: 6px 10px; border: 3px solid #222; border-radius: 10px;
-
-    background: #fff; outline: none; color: #222;
-
-  }
-
-  .card textarea { min-height: 150px; resize: vertical; }
-
-  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
-
-  .thumbs img { width: 58px; height: 58px; object-fit: cover; border: 2px solid #222; border-radius: 8px; cursor: pointer; }
-
-  .ghost { font-family: var(--pen-font); font-size: 19px; font-weight: 700; padding: 7px 14px; background: #eee; border: 3px solid #222; border-radius: 12px; cursor: pointer; }
-
-  .tog { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 6px; cursor: pointer; }
-
-  .tog input { width: 17px; height: 17px; accent-color: #ff3d6e; }
-
-
-
-  #lb { position: fixed; inset: 0; background: #000c; display: none; align-items: center; justify-content: center; z-index: 70; cursor: zoom-out; }
-
-  #lb.on { display: flex; }
-
-  #lb img { max-width: 90vw; max-height: 90vh; border: 5px solid #fff; border-radius: 8px; }
-
-  #toast { position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%); background: #222; color: #fff; padding: 6px 14px; border-radius: 10px; font-size: 18px; z-index: 80; display: none; pointer-events: none; text-align: center; max-width: 92vw; }
-
-
-
-  /* Offscreen Measurement Container (Uses exact active font metrics) */
-
-  #mz {
-
-    position: fixed; left: -9999px; top: 0; width: 440px; height: 560px; visibility: hidden; pointer-events: none;
-
-    padding: 20px 26px 46px 34px; display: flex; flex-direction: column;
-
-  }
-
-  #mz > div {
-
-    flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
-
-    font-family: var(--pen-font);
-
-  }
-
-  #mz .dt { font-size: 15px; font-weight: 700; line-height: 20px; }
-
-  #mz .dt.sm { margin-bottom: 4px; }
-
-  #mz h2 { font-size: 27px; line-height: 30px; margin: 0 0 6px; padding-bottom: 3px; border-bottom: 2px dashed; word-break: break-word; }
-
-  #mz .tx {
-
-    font-family: var(--pen-font);
-
-    font-size: var(--pen-size);
-
-    line-height: var(--pen-lh);
-
-    letter-spacing: var(--pen-ls);
-
-    font-weight: var(--pen-weight);
-
-    white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere;
-
-  }
-
-  #mz .ph { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
-
-  #mz .pic { padding: 5px 5px 15px; border: 2px solid; }
-
-  #mz .pic img { display: block; max-width: 155px; max-height: 112px; }
-
-  #mz .vn { margin: 2px 0 4px; font-size: 15px; padding: 1px 8px; border: 2px solid; }
-
-
-
-  /* Mood Trigger & Windows 11 Style Emoji Picker */
-
-  .mood-trigger {
-
-    display: inline-flex; align-items: center; gap: 8px;
-
-    padding: 5px 11px; border: 3px solid #222; border-radius: 10px;
-
-    background: #fff; cursor: pointer; font-family: var(--pen-font);
-
-    font-size: 20px; font-weight: 700; color: #222;
-
-    box-shadow: 2px 2px 0 #222; transition: transform 0.1s ease;
-
-  }
-
-  .mood-trigger:hover { background: #fffbeb; }
-
-  .mood-trigger:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 #222; }
-
-  .mood-trigger .m-icon { font-size: 25px; line-height: 1; }
-
-  .mood-trigger .m-badge {
-
-    font-size: 15px; background: #ffe14d; padding: 1px 7px;
-
-    border-radius: 6px; border: 1.5px solid #222; color: #222;
-
-  }
-
-  .mood-trigger .m-badge.sensitive {
-
-    background: #fee2e2; border-color: #dc2626; color: #991b1b;
-
-  }
-
-
-
-  .w11-ep-panel {
-
-    position: fixed; z-index: 1200; width: 384px; max-width: calc(100vw - 24px); height: 438px;
-
-    background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(22px) saturate(160%);
-
-    -webkit-backdrop-filter: blur(22px) saturate(160%);
-
-    border: 1px solid rgba(0, 0, 0, 0.14); border-radius: 14px;
-
-    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.24), 0 4px 12px rgba(0, 0, 0, 0.08);
-
-    display: flex; flex-direction: column; overflow: hidden;
-
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: #1f2328;
-
-    opacity: 0; transform: translateY(8px) scale(0.97); pointer-events: none;
-
-    transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-
-  }
-
-  .w11-ep-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
-
-  .w11-ep-header { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 7px; border-bottom: 1px solid rgba(0, 0, 0, 0.07); }
-
-  .w11-ep-search-wrap { position: relative; display: flex; align-items: center; }
-
-  .w11-ep-search-icon { position: absolute; left: 10px; font-size: 13px; opacity: 0.55; pointer-events: none; }
-
-  .w11-ep-search {
-
-    width: 100%; height: 32px; padding: 0 28px 0 30px; border-radius: 8px;
-
-    border: 1px solid rgba(0, 0, 0, 0.16); border-bottom: 2px solid #0067c0;
-
-    background: #ffffff; font-size: 13px; color: #111; outline: none; font-family: inherit;
-
-  }
-
-  .w11-ep-clear { position: absolute; right: 7px; border: none; background: transparent; cursor: pointer; font-size: 12px; color: #666; display: none; padding: 2px 5px; border-radius: 4px; }
-
-  .w11-ep-chips { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
-
-  .w11-ep-chips::-webkit-scrollbar { display: none; }
-
-  .w11-ep-chip {
-
-    flex-shrink: 0; font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 12px;
-
-    border: 1px solid rgba(0, 0, 0, 0.12); background: rgba(0, 0, 0, 0.04); color: #333; cursor: pointer; transition: all 0.12s ease;
-
-  }
-
-  .w11-ep-chip:hover { background: rgba(0, 103, 192, 0.1); border-color: #0067c0; color: #0067c0; }
-
-  .w11-ep-chip.sensitive-chip { border-color: rgba(220, 38, 38, 0.35); background: rgba(254, 226, 226, 0.55); color: #991b1b; }
-
-  .w11-ep-chip.sensitive-chip:hover { background: #fee2e2; border-color: #dc2626; }
-
-  .w11-ep-tabs { display: flex; justify-content: space-between; padding: 4px 10px; background: rgba(0, 0, 0, 0.025); border-bottom: 1px solid rgba(0, 0, 0, 0.07); }
-
-  .w11-ep-tab {
-
-    position: relative; border: none; background: transparent; border-radius: 6px;
-
-    width: 28px; height: 28px; font-size: 15px; cursor: pointer;
-
-    display: flex; align-items: center; justify-content: center; opacity: 0.65; transition: background 0.12s, opacity 0.12s;
-
-  }
-
-  .w11-ep-tab:hover { background: rgba(0, 0, 0, 0.06); opacity: 1; }
-
-  .w11-ep-tab.active { opacity: 1; background: rgba(0, 103, 192, 0.1); }
-
-  .w11-ep-tab.active::after { content: ""; position: absolute; bottom: 1px; left: 7px; right: 7px; height: 2.5px; border-radius: 2px; background: #0067c0; }
-
-  .w11-ep-body { flex: 1; overflow-y: auto; padding: 6px 10px 10px; scroll-behavior: smooth; }
-
-  .w11-ep-cat-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: #666; margin: 4px 2px 6px; }
-
-  .w11-ep-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
-
-  .w11-ep-item {
-
-    border: none; background: transparent; border-radius: 7px; aspect-ratio: 1; font-size: 23px;
-
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-
-    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
-
-    transition: transform 0.1s ease, background 0.1s ease;
-
-  }
-
-  .w11-ep-item:hover, .w11-ep-item.focused { background: rgba(0, 103, 192, 0.12); transform: scale(1.14); outline: none; }
-
-  .w11-ep-empty { text-align: center; padding: 36px 16px; font-size: 13px; color: #666; }
-
-  .w11-ep-footer {
-
-    min-height: 44px; padding: 5px 12px; border-top: 1px solid rgba(0, 0, 0, 0.08);
-
-    background: rgba(248, 249, 250, 0.94); display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 12px;
-
-  }
-
-  .w11-ep-footer-top { display: flex; align-items: center; justify-content: space-between; width: 100%; }
-
-  .w11-ep-preview { display: flex; align-items: center; gap: 8px; overflow: hidden; }
-
-  .w11-ep-preview-icon { font-size: 20px; }
-
-  .w11-ep-preview-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #222; font-weight: 600; }
-
-  .w11-ep-emotion-pill { flex-shrink: 0; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
-
-  .w11-ep-emotion-pill.sensitive { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
-
-  .w11-ep-meta-sub { font-size: 10.5px; color: #64748b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
+:root {
+  --gold: #e7c36f;
+  --ink: #222222;
+  --paper: #fffef5;
+  --wine: #5a1f31;
+  --acc: #ff3d6e;
+  --hl: #ffe14d;
+  --tc: #2a62d6;
+  --line: #8ec5f0;
+  --btn-bg: #ffe14d;
+  --btn-fg: #18181b;
+  --bdr: #222222;
+  --shd: rgba(15, 23, 42, 0.16);
+  --sel-bg: #ff3d6e;
+  --sel-fg: #ffffff;
+
+  /* SINGLE UNIFIED PEN ACROSS THE ENTIRE NOTEBOOK */
+  --pen-font: 'Patrick Hand', cursive;
+  --pen-size: 19.5px;
+  --pen-weight: 400;
+  --pen-ls: 0.25px;
+  --pen-lh: 30px;
+
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+html { scroll-padding-top: env(safe-area-inset-top, 0px); background: #1e2028; }
+* { box-sizing: border-box; }
+*::selection { background: var(--sel-bg); color: var(--sel-fg); }
+*:focus-visible { outline: 2.5px solid var(--acc); outline-offset: 2px; }
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: var(--pen-font);
+  color: var(--ink);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#bg {
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  transition: opacity 0.35s ease, background 0.4s ease;
+}
+
+#deco {
+  position: fixed;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  left: 14px;
+  font-size: 28px;
+  letter-spacing: 22px;
+  transform: rotate(-3deg);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: -1;
+  transition: opacity 0.35s ease;
+}
+
+#holder {
+  position: relative;
+  z-index: 1;
+}
+
+#stage {
+  width: 880px;
+  height: 560px;
+  perspective: 2600px;
+  perspective-origin: 50% 50%;
+  transform-origin: top left;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+#book {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Realistic stacked paper edges & unified drop shadow when open */
+#book.is-open::before {
+  content: "";
+  position: absolute;
+  inset: 2px -6px -6px -6px;
+  border-radius: 15px;
+  background:
+    repeating-linear-gradient(90deg, #f3efe2 0px, #e4decb 1.5px, #faf8f0 3px) left center / 7px 98% no-repeat,
+    repeating-linear-gradient(90deg, #faf8f0 0px, #e4decb 1.5px, #f3efe2 3px) right center / 7px 98% no-repeat;
+  box-shadow:
+    0 22px 45px rgba(0, 0, 0, 0.28),
+    0 6px 14px rgba(0, 0, 0, 0.16);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Soft ambient center spine crease — eliminates the dark vertical strip bug */
+#spine-crease {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 44px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(15, 23, 42, 0.045) 36%,
+    rgba(15, 23, 42, 0.11) 49.2%,
+    rgba(255, 255, 255, 0.35) 50%,
+    rgba(15, 23, 42, 0.11) 50.8%,
+    rgba(15, 23, 42, 0.045) 64%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 500;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+#book.is-open #spine-crease {
+  opacity: 1;
+}
+
+/* 60 FPS GPU-Accelerated Page Leaf */
+.leaf {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  transform-origin: 0% 50%;
+  transform-style: preserve-3d;
+  transform: translate3d(0, 0, 0) rotateY(0deg);
+  transition: transform 0.85s cubic-bezier(0.25, 0.85, 0.3, 1);
+  will-change: transform;
+  contain: layout style;
+}
+
+.leaf.fl {
+  transform: translate3d(0, 0, 0) rotateY(-180deg);
+}
+
+/* Dynamic paper curl shadow overlay during page turn */
+.leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.16) 0%,
+    rgba(255, 255, 255, 0.18) 18%,
+    rgba(0, 0, 0, 0.04) 55%,
+    rgba(0, 0, 0, 0.14) 100%
+  );
+  transition: opacity 0.42s ease;
+  z-index: 20;
+}
+.leaf.turning::after {
+  opacity: 1;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+  overflow: hidden;
+}
+
+.face.back {
+  transform: rotateY(180deg) translate3d(0, 0, 0);
+}
+
+/* Clean Paper Surfaces (No stacked drop shadows!) */
+.page.R, .page.L {
+  background-color: var(--paper);
+  background-image: linear-gradient(90deg, transparent 54px, var(--acc) 54px 56px, transparent 56px);
+  color: var(--ink);
+  font-family: var(--pen-font);
+  letter-spacing: var(--pen-ls);
+  font-weight: var(--pen-weight);
+}
+
+.page.R {
+  border-radius: 2px 12px 12px 2px;
+  box-shadow: inset 14px 0 18px -14px rgba(15, 23, 42, 0.18);
+}
+
+.page.L {
+  border-radius: 12px 2px 2px 12px;
+  box-shadow: inset -14px 0 18px -14px rgba(15, 23, 42, 0.18);
+}
+
+/* Binder punch holes */
+.page.R:after, .page.L:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  background: radial-gradient(circle, rgba(30, 41, 59, 0.45) 0 4.2px, rgba(0, 0, 0, 0.08) 4.5px, transparent 5.6px) 0 8px / 18px 56px;
+  opacity: 0.72;
+  pointer-events: none;
+}
+.page.R:after { left: 10px; }
+.page.L:after { right: 10px; }
+
+/* Corner dog-ear accents */
+.page.R:before, .page.L:before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  width: 32px;
+  height: 32px;
+  z-index: 2;
+  pointer-events: none;
+}
+.page.R:before {
+  right: 0;
+  background: linear-gradient(135deg, transparent 50%, var(--hl) 50%);
+  box-shadow: -2px -2px 4px rgba(0, 0, 0, 0.08);
+}
+.page.L:before {
+  left: 0;
+  background: linear-gradient(225deg, transparent 50%, var(--acc) 50%);
+  opacity: 0.65;
+}
+
+.in, .L .in {
+  position: absolute;
+  inset: 26px 70px 56px 74px;
+  padding: 10px 10px 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.in > * { flex-shrink: 0; }
+
+.pn {
+  position: absolute;
+  bottom: 14px;
+  font-size: 14px;
+  font-family: var(--pen-font);
+  font-weight: 700;
+  opacity: 0.65;
+  color: var(--ink);
+}
+.R .pn { right: 28px; }
+.L .pn { left: 28px; }
+
+/* Date Pill — Same Pen */
+.dt {
+  font-family: var(--pen-font);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 15.5px;
+  letter-spacing: var(--pen-ls);
+  color: var(--btn-fg);
+  background: var(--hl);
+  padding: 2px 11px;
+  transform: rotate(-1.2deg);
+  align-self: flex-start;
+  border: 2px solid var(--bdr);
+  border-radius: 6px;
+  margin-bottom: 4px;
+  box-shadow: 2px 2px 0 var(--shd);
+}
+.dt.sm { font-size: 13.5px; padding: 1px 9px; }
+
+/* Page Title — Same Pen */
+h2 {
+  font-family: var(--pen-font);
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: 0.4px;
+  color: var(--tc);
+  transform: rotate(-0.6deg);
+  margin: 4px 0 6px;
+  font-weight: 700;
+  text-decoration: underline wavy var(--acc);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+/* Body Handwriting — 100% Identical Across Left, Right & Continued Pages */
+.tx {
+  font-family: var(--pen-font);
+  font-size: var(--pen-size);
+  line-height: var(--pen-lh);
+  letter-spacing: var(--pen-ls);
+  font-weight: var(--pen-weight);
+  white-space: pre-wrap;
+  color: var(--ink);
+  background: repeating-linear-gradient(0deg, transparent 0 29px, var(--line) 29px 30px);
+  min-height: 0;
+  word-break: break-word;
+}
+.tx::first-letter {
+  font-family: var(--pen-font);
+  font-size: 28px;
+  color: var(--acc);
+  font-weight: 700;
+}
+
+/* Polaroids & Tape */
+.ph { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; padding: 10px 8px; }
+.pic { position: relative; display: inline-block; transform: rotate(-2.5deg); }
+.pic:nth-child(2n) { transform: rotate(2.5deg); }
+.pic:before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 46px;
+  height: 15px;
+  margin-left: -23px;
+  background: var(--acc);
+  opacity: 0.85;
+  transform: rotate(-4deg);
+  z-index: 2;
+}
+.pic:nth-child(2n):before { background: var(--hl); transform: rotate(4deg); }
+.ph img {
+  width: 112px;
+  height: 112px;
+  object-fit: cover;
+  border: 6px solid var(--paper);
+  border-bottom: 22px solid var(--paper);
+  box-shadow: 2px 3px 6px rgba(0, 0, 0, 0.18);
+  cursor: zoom-in;
+  outline: 2px solid var(--bdr);
+}
+
+/* Page Action Buttons */
+.acts { position: absolute; left: 74px; bottom: 14px; margin: 0; padding: 0; display: flex; gap: 6px; z-index: 3; }
+.acts button, .ghost {
+  font-family: var(--pen-font);
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border: 2px solid var(--bdr);
+  box-shadow: 2px 2px 0 var(--bdr);
+  border-radius: 8px;
+  padding: 2px 11px;
+  cursor: pointer;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.acts button:hover, .ghost:hover { filter: brightness(0.96); transform: translateY(-1px); }
+.row .ghost { font-size: 15.5px; padding: 6px 12px; }
+
+/* Cover */
+.cover {
+  background: #19b5d6 radial-gradient(#0002 2px, transparent 3px) 0 0 / 14px 14px;
+  border-radius: 4px 14px 14px 4px;
+  box-shadow: 0 0 0 3px #222, 0 14px 28px rgba(0,0,0,0.35);
+  color: #222;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.cover:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 24px;
+  background: #ff4f87;
+  border-right: 3px solid #222;
+}
+.frame {
+  position: relative;
+  background: #fffbe6;
+  border: 3px solid #222;
+  border-radius: 6px;
+  transform: rotate(-2deg);
+  box-shadow: 5px 5px 0 #222;
+  padding: 24px 18px 18px;
+  width: 76%;
+  z-index: 2;
+  color: #222;
+}
+.frame:before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 90px;
+  height: 24px;
+  margin-left: -45px;
+  background: #ff6fa8cc;
+  transform: rotate(3deg);
+}
+.cover h1 {
+  font-family: 'Permanent Marker', cursive;
+  font-size: 30px;
+  line-height: 1.05;
+  color: #ff3d6e;
+  text-shadow: 2px 2px 0 #222;
+  margin: 0 0 6px;
+  font-weight: 400;
+}
+.sub { font-size: 18px; color: #222; margin-bottom: 10px; }
+.cover input {
+  width: 100%;
+  margin: 5px 0;
+  padding: 10px 12px;
+  background: #fff;
+  color: #222;
+  border: 2px solid #222;
+  border-radius: 8px;
+  font-family: var(--pen-font);
+  font-size: 19px;
+  text-align: center;
+  outline: none;
+}
+.gbtn {
+  margin-top: 8px;
+  background: #ffd93d;
+  color: #222;
+  border: 3px solid #222;
+  box-shadow: 3px 3px 0 #222;
+  font-family: 'Permanent Marker', cursive;
+  font-size: 18px;
+  border-radius: 10px;
+  padding: 8px 22px;
+  cursor: pointer;
+}
+.msg { min-height: 20px; margin-top: 8px; color: #d6002f; font-weight: 700; font-size: 16px; }
+.link { background: none; border: none; color: #2a62d6; font-family: var(--pen-font); font-size: 16px; text-decoration: underline; cursor: pointer; margin-top: 8px; }
+
+.stk { position: absolute; font-size: 46px; z-index: 3; filter: drop-shadow(2px 2px 0 #222); animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-7px); } }
+.s1 { top: 12px; right: 20px; rotate: 14deg; font-size: 58px; }
+.s2 { bottom: 16px; left: 44px; rotate: -18deg; animation-delay: -0.6s; }
+.s3 { top: 20px; left: 44px; rotate: -12deg; animation-delay: -1s; }
+.s4 { bottom: 16px; right: 24px; rotate: 10deg; font-size: 52px; animation-delay: -1.6s; }
+.s5 { bottom: 10px; left: 46%; rotate: 6deg; font-size: 40px; animation-delay: -2s; }
+.stamp { position: absolute; bottom: 70px; right: 14px; border: 3px solid #d6002f; color: #d6002f; font-family: 'Permanent Marker', cursive; padding: 2px 8px; transform: rotate(-14deg); font-size: 17px; z-index: 3; background: #fffbe6cc; }
+
+.endp {
+  background: #ffe86b radial-gradient(#ff6fa8 3px, transparent 4px) 0 0 / 34px 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--pen-font);
+  font-weight: 700;
+  font-size: 24px;
+  color: #222;
+  border-radius: 12px 2px 2px 12px;
+}
+.endp div { background: #fff; padding: 26px 30px; border: 3px solid #222; box-shadow: 4px 4px 0 #222; transform: rotate(2deg); border-radius: 6px; }
+.newp { align-items: center; justify-content: center; text-align: center; font-family: var(--pen-font); font-weight: 700; color: var(--tc); font-size: 27px; }
+.big {
+  font-family: var(--pen-font);
+  font-weight: 700;
+  font-size: 21px;
+  background: var(--acc);
+  color: var(--sel-fg);
+  border: 3px solid var(--bdr);
+  box-shadow: 4px 4px 0 var(--bdr);
+  border-radius: 12px;
+  padding: 9px 24px;
+  cursor: pointer;
+  margin-top: 12px;
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+.big:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+/* Bottom Navigation Bar */
+#nav {
+  position: fixed;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  align-items: center;
+  color: #222;
+  font-size: 15px;
+  transition: opacity 0.4s;
+  flex-wrap: wrap;
+  padding: 0 8px;
+  z-index: 20;
+}
+#nav button, #nav select {
+  background: #fff;
+  color: #222;
+  border: 3px solid #222;
+  box-shadow: 3px 3px 0 #222;
+  font-family: var(--pen-font);
+  font-weight: 700;
+  font-size: 16px;
+  border-radius: 12px;
+  padding: 5px 11px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+#nav button:hover { background: #fff8d6; transform: translateY(-1px); }
+#bgsel, #pensel { max-width: 175px; }
+.hide { opacity: 0; pointer-events: none; }
+
+/* Edit Modal — Uses the EXACT Same Pen as the Notebook Pages */
+#modal, #lb { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 99; padding: 16px; }
+#modal.on, #lb.on { display: flex; }
+#lb img { max-width: 100%; max-height: 100%; border: 8px solid #fff; border-radius: 3px; }
+.card {
+  background: #fffef5;
+  width: min(460px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  border: 4px solid #222;
+  box-shadow: 6px 6px 0 #222;
+  border-radius: 14px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-family: var(--pen-font);
+}
+.card h3 { margin: 0; font-size: 24px; font-family: var(--pen-font); color: #ff3d6e; font-weight: 700; }
+.card input, .card textarea {
+  font-family: var(--pen-font);
+  font-size: var(--pen-size);
+  letter-spacing: var(--pen-ls);
+  font-weight: var(--pen-weight);
+  padding: 8px 10px;
+  border: 2px solid #222;
+  border-radius: 8px;
+  background: #fffdf6;
+  color: #222;
+  width: 100%;
+}
+.card textarea {
+  line-height: var(--pen-lh);
+  height: 170px;
+  resize: vertical;
+}
+.row { display: flex; gap: 8px; align-items: center; }
+.thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
+.thumbs img { width: 58px; height: 58px; object-fit: cover; border-radius: 4px; cursor: pointer; }
+.toast { position: fixed; top: calc(14px + env(safe-area-inset-top, 0px)); background: #222; color: #ffe14d; padding: 8px 16px; border-radius: 20px; font-size: 15px; z-index: 100; display: none; box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+
+@keyframes wob { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(20deg) scale(1.12); } }
+.mood { animation: wob 2.2s ease-in-out infinite; color: var(--acc); }
+.bd { position: absolute; top: 5px; left: 74px; right: 40px; height: 20px; overflow: hidden; white-space: nowrap; font-size: 13px; opacity: 0.85; letter-spacing: 4px; pointer-events: none; color: var(--acc); }
+.L .bd { right: 66px; }
+.st { position: absolute; pointer-events: none; filter: drop-shadow(2px 2px 0 var(--shd)); z-index: 1; }
+.sc { position: absolute; bottom: 18px; left: 84px; font-family: var(--pen-font); font-weight: 700; font-size: 16px; color: var(--acc); transform: rotate(-4deg); pointer-events: none; }
+.vn { font-family: var(--pen-font); font-size: 15.5px; font-weight: 700; border: 2px solid var(--bdr); background: var(--btn-bg); color: var(--btn-fg); border-radius: 20px; padding: 3px 12px; box-shadow: 2px 2px 0 var(--shd); cursor: pointer; align-self: flex-start; margin: 2px 0 6px; }
+.stp { position: absolute; right: 0; top: 34px; bottom: 56px; width: 70px; display: flex; flex-direction: column; align-items: center; justify-content: space-around; pointer-events: none; }
+.L .stp { padding-right: 28px; }
+.stp .mood { position: static; font-size: 34px; }
+.stp .st { position: static; font-size: 30px; filter: drop-shadow(2px 2px 0 var(--shd)); }
+.stp .st:nth-child(odd) { transform: rotate(-10deg); }
+.stp .st:nth-child(even) { transform: rotate(10deg); }
+.stp .sc { position: static; font-size: 14px; text-align: center; line-height: 1.05; max-width: 62px; word-break: break-word; }
+.L .stp .sc { max-width: 40px; font-size: 13px; }
+
+/* Windows 11 Fluent Emoji Picker */
+.w11-ep-trigger {
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 6px;
+  min-width: 124px; height: 41px; padding: 4px 10px; border: 2px solid #222;
+  border-radius: 8px; background: #fffdf6; cursor: pointer; font-family: var(--pen-font); flex-shrink: 0;
+}
+.w11-ep-trigger:hover { background: #fff8e1; box-shadow: 2px 2px 0 #222; }
+.w11-ep-trigger-emoji { font-size: 24px; line-height: 1; }
+.w11-ep-trigger-badge { font-size: 13px; font-weight: 700; background: #ffe14d; color: #222; padding: 1px 6px; border-radius: 6px; border: 1px solid #222; white-space: nowrap; }
+.w11-ep-panel {
+  position: fixed; z-index: 99999; width: min(376px, calc(100vw - 24px)); height: 430px;
+  border-radius: 14px; background: rgba(252, 252, 253, 0.92); backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid rgba(0, 0, 0, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; overflow: hidden;
+  font-family: 'Plus Jakarta Sans', sans-serif; color: #1b1b1f; opacity: 0; transform: translateY(8px) scale(0.97);
+  pointer-events: none; transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.w11-ep-panel.open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+.w11-ep-header { padding: 10px 12px 6px; display: flex; flex-direction: column; gap: 8px; border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.w11-ep-search-wrap { position: relative; display: flex; align-items: center; }
+.w11-ep-search { width: 100%; height: 34px; padding: 0 32px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.18); border-bottom: 2px solid #0067c0; background: #fff; font-size: 13.5px; color: #1b1b1f; outline: none; }
+.w11-ep-search-icon { position: absolute; left: 10px; font-size: 13px; opacity: 0.6; pointer-events: none; }
+.w11-ep-clear { position: absolute; right: 8px; background: none; border: none; font-size: 14px; cursor: pointer; opacity: 0.55; display: none; padding: 2px 5px; }
+.w11-ep-chips { display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.w11-ep-chips::-webkit-scrollbar { display: none; }
+.w11-ep-chip { font-size: 11px; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(0, 0, 0, 0.14); background: rgba(255, 255, 255, 0.85); cursor: pointer; white-space: nowrap; color: #333; }
+.w11-ep-chip:hover { background: #e5f1fb; border-color: #0067c0; }
+.w11-ep-tabs { display: flex; justify-content: space-between; padding: 4px 8px; background: rgba(0, 0, 0, 0.03); border-bottom: 1px solid rgba(0, 0, 0, 0.08); }
+.w11-ep-tab { position: relative; width: 30px; height: 30px; border: none; border-radius: 6px; background: transparent; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.w11-ep-tab.active { background: rgba(0, 103, 192, 0.12); }
+.w11-ep-tab.active::after { content: ''; position: absolute; bottom: 1px; width: 14px; height: 2.5px; border-radius: 2px; background: #0067c0; }
+.w11-ep-body { flex: 1; overflow-y: auto; padding: 6px 10px 10px; }
+.w11-ep-cat-title { font-size: 11.5px; font-weight: 600; color: #555; margin: 4px 2px 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+.w11-ep-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.w11-ep-item { aspect-ratio: 1; border: none; border-radius: 8px; background: transparent; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.w11-ep-item:hover, .w11-ep-item.focused { background: rgba(0, 103, 192, 0.14); transform: scale(1.14); }
+.w11-ep-footer { padding: 6px 12px; background: rgba(255, 255, 255, 0.85); border-top: 1px solid rgba(0, 0, 0, 0.08); display: flex; align-items: center; justify-content: space-between; font-size: 12px; min-height: 34px; }
+.w11-ep-preview { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+.w11-ep-preview-icon { font-size: 20px; }
+.w11-ep-preview-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 185px; font-weight: 500; }
+.w11-ep-emotion-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #e5f1fb; color: #005a9e; }
+.w11-ep-empty { text-align: center; padding: 40px 12px; color: #666; font-size: 13px; }
 </style>
-
 </head>
-
 <body>
-
+<div class="face page R" id="mz" style="position:fixed;left:-3000px;top:0;right:auto;bottom:auto;width:440px;height:560px;visibility:hidden;pointer-events:none"><div class="in"></div></div>
 <div id="bg"></div>
-
-<div id="deco-stage" aria-hidden="true"></div>
-
-<div id="holder"><div id="stage"><div id="book"></div></div></div>
-
+<div id="deco"></div>
+<div id="holder">
+  <div id="stage">
+    <div id="book"></div>
+  </div>
+</div>
 <div id="nav" class="hide">
-
-  <button data-a="prev">◀ Prev</button>
-
-  <span id="ind">cover</span>
-
-  <button data-a="next">Next ▶</button>
-
-  <button class="add" data-a="new">+ Write Today</button>
-
-  <select id="pensel" title="Handwriting font style">
-
-    <option value="pen1">✒️ Caveat (Neat Script)</option>
-
-    <option value="pen2">🖊️ Patrick Hand (Clean Print)</option>
-
-    <option value="pen3">✏️ Kalam (Expressive Ink)</option>
-
-    <option value="pen4">🌼 Indie Flower (Playful Pen)</option>
-
-    <option value="pen5">🌙 Shadows Into Light</option>
-
-    <option value="pen6">📖 Handlee (Casual Journal)</option>
-
-  </select>
-
-  <select id="bgsel" title="Background emotion theme"></select>
-
-  <button data-a="bgphoto" title="Set background photo">🖼️</button>
-
-  <button data-a="menu" title="Backup & save">☰</button>
-
+  <button data-a="prev">‹ Prev</button>
+  <button data-a="new">✎ Write</button>
+  <button data-a="read">📖 Read</button>
   <button data-a="lock">🔒 Lock</button>
-
+  <button data-a="menu" title="More options">⋮</button>
+  <select id="pensel" title="Single Notebook Pen (applies uniformly to every page)">
+    <option value="pen1">✒️ Pen 1: Classic Hand</option>
+    <option value="pen2">✒️ Pen 2: Flow Script</option>
+    <option value="pen3">✒️ Pen 3: Neat Gel</option>
+  </select>
+  <select id="bgsel" title="Desk / Emotion theme mode"></select>
+  <button data-a="bgphoto" title="Use my own photo as the desk">📷</button>
+  <input type="file" id="bgfile" accept="image/*" hidden>
+  <span id="ind" style="font-weight:700;padding:0 4px;"></span>
+  <button data-a="next">Next ›</button>
 </div>
 
-
-
 <div id="modal"><div class="card">
-
   <h3 id="mt">Today’s page</h3>
-
   <div class="row">
-
     <input type="date" id="fd">
-
-    <button type="button" id="fm-btn" class="mood-trigger" title="Choose mood emoji">
-
-      <span class="m-icon" id="fm-icon">😊</span>
-
-      <span class="m-badge" id="fm-badge">Happy</span>
-
-    </button>
-
     <input type="hidden" id="fm" value="😊">
-
+    <button type="button" id="fm-btn" class="w11-ep-trigger" aria-label="Choose mood emoji">
+      <span class="w11-ep-trigger-emoji" id="fm-icon">😊</span>
+      <span class="w11-ep-trigger-badge" id="fm-badge">Happy</span>
+      <span style="font-size:11px;opacity:.6">▾</span>
+    </button>
   </div>
-
-  <input id="ft" placeholder="Give today a title…">
-
-  <textarea id="fx" placeholder="Dear Diary… write anything!"></textarea>
-
-  <div class="row">
-
-    <label class="ghost" style="cursor:pointer">📷 Add photos<input type="file" id="fp" accept="image/*" multiple hidden></label>
-
-    <button class="ghost" id="recb" data-a="rec">⏺ Record voice note</button>
-
-    <button class="ghost" id="dicb" data-a="dict">🎤 Dictate</button>
-
+  <input id="ft" placeholder="Title (e.g. A rainy Sunday)" maxlength="60">
+  <textarea id="fx" placeholder="What happened today?? Spill it…"></textarea>
+  <div class="row" style="flex-wrap:wrap">
+    <button class="ghost" data-a="dict" id="dictb">🎤 Speak to type</button>
+    <button class="ghost" data-a="rec" id="recb">⏺ Record voice note</button>
   </div>
-
-  <div class="row" id="aud"></div>
-
+  <div id="aud" style="font-size:16px;min-height:22px"></div>
+  <input type="file" id="fp" accept="image/*" multiple>
   <div class="thumbs" id="th"></div>
-
-  <label class="tog"><input type="checkbox" id="ai" checked> <span>🎨 Pick a fresh page palette matching my mood</span></label>
-
-  <div class="row" style="justify-content:flex-end;margin-top:4px">
-
+  <label style="font-size:17px;display:flex;gap:8px;align-items:center">
+    <input type="checkbox" id="ai" checked style="width:auto"> ✨ Rotate emotion palette & story mood automatically
+  </label>
+  <div class="row">
+    <button class="big" style="font-size:19px;margin:0;flex:1" data-a="save">STICK IT IN!</button>
     <button class="ghost" data-a="cancel">Cancel</button>
-
-    <button class="big" style="font-size:20px;margin:0" data-a="save">Save page ✔</button>
-
   </div>
-
 </div></div>
-
-
-
-<input type="file" id="bgfile" accept="image/*" hidden>
-
 <div id="lb"><img alt=""></div>
-
-<div id="toast"></div>
-
-<div id="mz"><div></div></div>
-
-
+<div class="toast" id="toast"></div>
 
 <script>
-
 (function(){
-
 var $ = function(s){ return document.querySelector(s); };
-
-var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-
-var K = { pw: 'diary_pw', hint: 'diary_hint', ent: 'diary_entries', usedPal: 'diary_used_palettes_v3', pen: 'diary_pen_v1' };
-
-var mem = {};
-
-function gs(k){ try { return localStorage.getItem(k); } catch(e) { return k in mem ? mem[k] : null; } }
-
-function ss(k,v){ mem[k] = v; try { localStorage.setItem(k, v); return true; } catch(e) { return false; } }
-
-
+var K = { pw:'diary_pw', hint:'diary_hint', ent:'diary_entries', usedPal:'diary_used_palettes_v2', pen:'diary_pen_v1' };
+function gs(k){ try { return localStorage.getItem(k); } catch(e) { return null; } }
+function ss(k,v){ try { localStorage.setItem(k,v); return true; } catch(e) { return false; } }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
 
 var entries = [];
-
-try { entries = JSON.parse(gs(K.ent) || '[]'); if (!Array.isArray(entries)) entries = []; } catch(e) { entries = []; }
-
+try { entries = JSON.parse(gs(K.ent) || '[]'); } catch(e) { entries = []; }
 var pages = [], N = 0, f = 0, open = false, editId = null, photos = [];
 
-
-
 /* ==========================================================================
-
-   1. FONT MANAGER (Isolated Typography Engine — Never Touches Colors/Themes)
-
+   1. SINGLE UNIFIED NOTEBOOK PEN (NEVER CHANGES ACROSS PAGES OR MODES)
    ========================================================================== */
-
-var FontManager = (function() {
-
-  var FONTS = {
-
-    pen1: { name: 'Caveat',             font: "'Caveat', cursive",             size: 23, lh: 30, ls: '0.25px', weight: '500' },
-
-    pen2: { name: 'Patrick Hand',       font: "'Patrick Hand', cursive",       size: 21, lh: 29, ls: '0.35px', weight: '400' },
-
-    pen3: { name: 'Kalam',              font: "'Kalam', cursive",              size: 20, lh: 29, ls: '0.2px',  weight: '400' },
-
-    pen4: { name: 'Indie Flower',       font: "'Indie Flower', cursive",       size: 21, lh: 29, ls: '0.3px',  weight: '400' },
-
-    pen5: { name: 'Shadows Into Light', font: "'Shadows Into Light', cursive", size: 21, lh: 29, ls: '0.4px',  weight: '400' },
-
-    pen6: { name: 'Handlee',            font: "'Handlee', cursive",            size: 20, lh: 29, ls: '0.25px', weight: '400' }
-
-  };
-
-
-
-  var currentKey = FONTS[gs(K.pen)] ? gs(K.pen) : 'pen1';
-
-
-
-  function apply(key) {
-
-    var spec = FONTS[key] || FONTS.pen1;
-
-    currentKey = FONTS[key] ? key : 'pen1';
-
-    var root = document.documentElement;
-
-    root.style.setProperty('--pen-font', spec.font);
-
-    root.style.setProperty('--pen-size', spec.size + 'px');
-
-    root.style.setProperty('--pen-lh', spec.lh + 'px');
-
-    root.style.setProperty('--pen-ls', spec.ls);
-
-    root.style.setProperty('--pen-weight', spec.weight);
-
-    ss(K.pen, currentKey);
-
-    return spec;
-
-  }
-
-
-
-  function getCurrentKey() { return currentKey; }
-
-  function getCurrentSpec() { return FONTS[currentKey] || FONTS.pen1; }
-
-
-
-  apply(currentKey);
-
-  return { FONTS: FONTS, apply: apply, getCurrentKey: getCurrentKey, getCurrentSpec: getCurrentSpec };
-
-})();
-
-
-
-/* ==========================================================================
-
-   2. SEMANTIC EMOTION DETECTION & EMOJI METADATA ENGINE
-
-   ========================================================================== */
-
-var EmotionDetection = (function() {
-
-  var SEMANTIC_OVERRIDES = {
-
-    /* Adult / Sensitive / Safety / Restricted */
-
-    '🔞': { primary: 'Adult / Sensitive', secondary: ['Restricted', 'Mature'], category: 'Adult & Restricted', aliases: ['18+', 'no one under eighteen', 'adult only', 'mature', 'nsfw', 'age restricted'], keywords: ['18+', 'adult', 'eighteen', 'underage', 'restricted', 'mature', 'sensitive', 'age', 'warning'] },
-
-    '🚭': { primary: 'Adult / Sensitive', secondary: ['Prohibited', 'Safety'], category: 'Warning & Safety', aliases: ['no smoking', 'smoking prohibited'], keywords: ['no smoking', 'cigarette', 'prohibited', 'forbidden', 'restricted', 'safety', 'adult'] },
-
-    '⚠️': { primary: 'Adult / Sensitive', secondary: ['Shock', 'Fear'], category: 'Warning & Safety', aliases: ['warning', 'caution', 'alert'], keywords: ['warning', 'caution', 'danger', 'alert', 'hazard', 'safety', 'restricted'] },
-
-    '☣️': { primary: 'Adult / Sensitive', secondary: ['Fear', 'Sick'], category: 'Warning & Safety', aliases: ['biohazard', 'toxic'], keywords: ['biohazard', 'toxic', 'danger', 'hazard', 'warning', 'restricted', 'safety'] },
-
-    '☢️': { primary: 'Adult / Sensitive', secondary: ['Fear'], category: 'Warning & Safety', aliases: ['radioactive', 'radiation'], keywords: ['radioactive', 'nuclear', 'danger', 'hazard', 'warning', 'restricted', 'safety'] },
-
-    '🚷': { primary: 'Adult / Sensitive', secondary: ['Prohibited'], category: 'Warning & Safety', aliases: ['no pedestrians', 'restricted area'], keywords: ['no pedestrians', 'prohibited', 'restricted', 'forbidden', 'warning', 'safety'] },
-
-    '🚳': { primary: 'Adult / Sensitive', secondary: ['Prohibited'], category: 'Warning & Safety', aliases: ['no bicycles', 'prohibited'], keywords: ['no bicycles', 'prohibited', 'restricted', 'forbidden', 'warning', 'safety'] },
-
-    '📵': { primary: 'Adult / Sensitive', secondary: ['Prohibited'], category: 'Warning & Safety', aliases: ['no mobile phones', 'phones off'], keywords: ['no phones', 'prohibited', 'restricted', 'quiet', 'warning'] },
-
-    '🚱': { primary: 'Adult / Sensitive', secondary: ['Sick'], category: 'Warning & Safety', aliases: ['non-potable water', 'unsafe water'], keywords: ['non-potable', 'unsafe', 'prohibited', 'warning', 'restricted', 'water'] },
-
-    '⛔': { primary: 'Adult / Sensitive', secondary: ['Angry'], category: 'Warning & Safety', aliases: ['no entry', 'stop', 'restricted'], keywords: ['no entry', 'stop', 'restricted', 'prohibited', 'forbidden', 'warning'] },
-
-    '🚫': { primary: 'Adult / Sensitive', secondary: ['Disappointed'], category: 'Warning & Safety', aliases: ['prohibited', 'banned', 'no'], keywords: ['prohibited', 'banned', 'forbidden', 'restricted', 'stop', 'warning'] },
-
-
-
-    /* Happiness */
-
-    '😊': { primary: 'Happy', secondary: ['Peaceful', 'Loved'], category: 'Happiness', aliases: ['smiling face', 'blush smile', 'warm smile'], keywords: ['happy', 'smile', 'joy', 'warm', 'sweet', 'content', 'blush'] },
-
-    '😀': { primary: 'Happy', secondary: ['Cheerful', 'Joyful'], category: 'Happiness', aliases: ['grinning face', 'big smile'], keywords: ['happy', 'grin', 'smile', 'cheerful', 'glad', 'positive'] },
-
-    '😃': { primary: 'Happy', secondary: ['Joyful', 'Amazed'], category: 'Happiness', aliases: ['grinning big eyes', 'excited smile'], keywords: ['happy', 'excited', 'smile', 'joy', 'bright', 'cheerful'] },
-
-    '😄': { primary: 'Cheerful', secondary: ['Happy', 'Laughing'], category: 'Happiness', aliases: ['grinning smiling eyes', 'beaming'], keywords: ['cheerful', 'happy', 'laugh', 'grin', 'joyful', 'sunny'] },
-
-    '😁': { primary: 'Joyful', secondary: ['Happy', 'Cheerful'], category: 'Happiness', aliases: ['beaming face', 'tooth grin'], keywords: ['joyful', 'beaming', 'happy', 'grin', 'elated', 'proud'] },
-
-    '🙂': { primary: 'Happy', secondary: ['Peaceful'], category: 'Happiness', aliases: ['slightly smiling', 'gentle smile'], keywords: ['happy', 'gentle', 'calm', 'okay', 'smile', 'polite'] },
-
-    '😺': { primary: 'Happy', secondary: ['Cheerful'], category: 'Happiness', aliases: ['grinning cat', 'happy cat'], keywords: ['cat', 'happy', 'smile', 'cute', 'cheerful', 'kitty'] },
-
-
-
-    /* Laughter */
-
-    '😂': { primary: 'Laughing', secondary: ['Funny', 'Joyful'], category: 'Laughter', aliases: ['tears of joy', 'lol', 'crying laughing'], keywords: ['laugh', 'lol', 'funny', 'hilarious', 'tears', 'joy', 'haha'] },
-
-    '🤣': { primary: 'Funny', secondary: ['Laughing', 'Joyful'], category: 'Laughter', aliases: ['rofl', 'rolling laughing'], keywords: ['rofl', 'funny', 'hilarious', 'laughing', 'lmao', 'comedy'] },
-
-    '😹': { primary: 'Laughing', secondary: ['Funny'], category: 'Laughter', aliases: ['laughing cat', 'cat tears of joy'], keywords: ['cat', 'laugh', 'funny', 'lol', 'hilarious', 'kitty'] },
-
-    '😆': { primary: 'Laughing', secondary: ['Cheerful', 'Funny'], category: 'Laughter', aliases: ['squinting laugh', 'haha', 'xd'], keywords: ['laugh', 'haha', 'xd', 'funny', 'giggle', 'cheerful'] },
-
-
-
-    /* Love & Affection */
-
-    '❤️': { primary: 'Love', secondary: ['Romantic', 'Loved'], category: 'Love & Affection', aliases: ['red heart', 'love', 'heart'], keywords: ['love', 'heart', 'romance', 'care', 'affection', 'valentine'] },
-
-    '💖': { primary: 'Love', secondary: ['Amazed', 'Loved'], category: 'Love & Affection', aliases: ['sparkling heart', 'shiny heart'], keywords: ['love', 'sparkle', 'heart', 'adore', 'affection', 'crush'] },
-
-    '💕': { primary: 'Love', secondary: ['Affection', 'Loved'], category: 'Love & Affection', aliases: ['two hearts', 'sweethearts'], keywords: ['love', 'two hearts', 'affection', 'sweet', 'care', 'together'] },
-
-    '💞': { primary: 'Love', secondary: ['Romantic', 'Happy'], category: 'Love & Affection', aliases: ['revolving hearts', 'soulmates'], keywords: ['love', 'hearts', 'revolving', 'romance', 'affection', 'connection'] },
-
-    '💝': { primary: 'Affection', secondary: ['Love', 'Celebration'], category: 'Love & Affection', aliases: ['heart with ribbon', 'valentine gift'], keywords: ['love', 'gift', 'ribbon', 'heart', 'affection', 'valentine'] },
-
-    '🥰': { primary: 'Loved', secondary: ['Love', 'Happy'], category: 'Love & Affection', aliases: ['smiling with hearts', 'adored'], keywords: ['loved', 'love', 'hearts', 'adore', 'warm', 'affection', 'crush'] },
-
-    '😍': { primary: 'Romantic', secondary: ['Love', 'Amazed'], category: 'Love & Affection', aliases: ['heart eyes', 'infatuated', 'crush'], keywords: ['romantic', 'heart eyes', 'love', 'crush', 'infatuated', 'adore'] },
-
-    '😘': { primary: 'Affection', secondary: ['Love', 'Romantic'], category: 'Love & Affection', aliases: ['blowing a kiss', 'kiss'], keywords: ['kiss', 'affection', 'love', 'xoxo', 'romance', 'sweet'] },
-
-    '😗': { primary: 'Affection', secondary: ['Love'], category: 'Love & Affection', aliases: ['kissing face', 'peck'], keywords: ['kiss', 'affection', 'sweet', 'love', 'whistle'] },
-
-    '🌹': { primary: 'Romantic', secondary: ['Love', 'Peaceful'], category: 'Love & Affection', aliases: ['rose', 'red rose', 'flower'], keywords: ['rose', 'romance', 'love', 'flower', 'date', 'valentine'] },
-
-    '💌': { primary: 'Romantic', secondary: ['Love', 'Affection'], category: 'Love & Affection', aliases: ['love letter', 'valentine card'], keywords: ['love letter', 'letter', 'romance', 'love', 'note', 'valentine'] },
-
-
-
-    /* Sadness */
-
-    '😢': { primary: 'Sad', secondary: ['Heartbroken', 'Lonely'], category: 'Sadness', aliases: ['crying face', 'tear', 'sad'], keywords: ['sad', 'cry', 'tear', 'upset', 'hurt', 'blue'] },
-
-    '😭': { primary: 'Heartbroken', secondary: ['Sad', 'Lonely'], category: 'Sadness', aliases: ['loudly crying', 'sob', 'bawling'], keywords: ['cry', 'sob', 'heartbroken', 'sad', 'tears', 'grief', 'pain'] },
-
-    '😞': { primary: 'Disappointed', secondary: ['Sad', 'Lonely'], category: 'Sadness', aliases: ['disappointed face', 'let down'], keywords: ['disappointed', 'sad', 'down', 'regret', 'bummed', 'sigh'] },
-
-    '😔': { primary: 'Lonely', secondary: ['Sad', 'Disappointed'], category: 'Sadness', aliases: ['pensive face', 'thoughtful sad'], keywords: ['lonely', 'pensive', 'sad', 'quiet', 'melancholy', 'miss'] },
-
-    '😟': { primary: 'Sad', secondary: ['Nervous', 'Fear'], category: 'Sadness', aliases: ['worried face', 'concerned'], keywords: ['worried', 'sad', 'concerned', 'anxious', 'upset'] },
-
-    '☹️': { primary: 'Sad', secondary: ['Disappointed'], category: 'Sadness', aliases: ['frowning face', 'unhappy'], keywords: ['frown', 'sad', 'unhappy', 'glum', 'down'] },
-
-    '😿': { primary: 'Sad', secondary: ['Heartbroken'], category: 'Sadness', aliases: ['crying cat', 'sad cat'], keywords: ['cat', 'cry', 'sad', 'tear', 'kitty', 'upset'] },
-
-    '💧': { primary: 'Sad', secondary: ['Nervous'], category: 'Sadness', aliases: ['droplet', 'tear drop', 'sweat drop'], keywords: ['droplet', 'tear', 'water', 'sad', 'rain', 'sweat'] },
-
-    '💔': { primary: 'Broken Heart', secondary: ['Heartbroken', 'Sad'], category: 'Sadness', aliases: ['broken heart', 'heartbreak'], keywords: ['broken heart', 'heartbreak', 'sad', 'pain', 'breakup', 'hurt'] },
-
-
-
-    /* Anger */
-
-    '😠': { primary: 'Angry', secondary: ['Determined'], category: 'Anger', aliases: ['angry face', 'mad', 'annoyed'], keywords: ['angry', 'mad', 'annoyed', 'grumpy', 'frustrated', 'upset'] },
-
-    '😡': { primary: 'Angry', secondary: ['Furious'], category: 'Anger', aliases: ['enraged face', 'pouting face', 'red angry'], keywords: ['angry', 'rage', 'mad', 'furious', 'boiling', 'hate'] },
-
-    '🤬': { primary: 'Furious', secondary: ['Angry'], category: 'Anger', aliases: ['swearing face', 'symbols on mouth', 'cursing'], keywords: ['furious', 'angry', 'cursing', 'swearing', 'rage', 'mad'] },
-
-    '😤': { primary: 'Determined', secondary: ['Angry', 'Motivation'], category: 'Anger', aliases: ['steam from nose', 'triumph', 'huff'], keywords: ['determined', 'triumph', 'huff', 'angry', 'focused', 'steam'] },
-
-    '👿': { primary: 'Mischievous', secondary: ['Angry'], category: 'Anger', aliases: ['angry face with horns', 'imp', 'devil'], keywords: ['devil', 'imp', 'angry', 'mischievous', 'evil', 'horns'] },
-
-    '💢': { primary: 'Angry', secondary: ['Furious'], category: 'Anger', aliases: ['anger symbol', 'vein pop'], keywords: ['anger', 'angry', 'mad', 'comic', 'annoyed', 'rage'] },
-
-
-
-    /* Fear & Anxiety */
-
-    '😨': { primary: 'Fear', secondary: ['Shock', 'Nervous'], category: 'Fear & Anxiety', aliases: ['fearful face', 'scared'], keywords: ['fear', 'scared', 'afraid', 'terrified', 'fright', 'panic'] },
-
-    '😰': { primary: 'Nervous', secondary: ['Fear', 'Sad'], category: 'Fear & Anxiety', aliases: ['anxious with sweat', 'nervous'], keywords: ['nervous', 'anxious', 'sweat', 'worried', 'stressed', 'fear'] },
-
-    '😱': { primary: 'Shock', secondary: ['Fear'], category: 'Fear & Anxiety', aliases: ['screaming in fear', 'omg', 'home alone'], keywords: ['shock', 'scream', 'fear', 'omg', 'horrified', 'stunned'] },
-
-    '😥': { primary: 'Disappointed', secondary: ['Nervous', 'Sad'], category: 'Fear & Anxiety', aliases: ['sad but relieved', 'whew'], keywords: ['relieved', 'sad', 'nervous', 'sweat', 'close call'] },
-
-    '😖': { primary: 'Nervous', secondary: ['Disappointed', 'Angry'], category: 'Fear & Anxiety', aliases: ['confounded face', 'frustrated'], keywords: ['confounded', 'stressed', 'nervous', 'frustrated', 'tense'] },
-
-
-
-    /* Sleep & Calm */
-
-    '😴': { primary: 'Sleepy', secondary: ['Peaceful', 'Relaxed'], category: 'Sleep & Calm', aliases: ['sleeping face', 'asleep', 'snoring'], keywords: ['sleep', 'sleepy', 'tired', 'zzz', 'nap', 'rest', 'bed'] },
-
-    '🛌': { primary: 'Sleepy', secondary: ['Relaxed'], category: 'Sleep & Calm', aliases: ['person in bed', 'sleeping in bed'], keywords: ['bed', 'sleep', 'sleepy', 'rest', 'nap', 'night'] },
-
-    '🌙': { primary: 'Calm Night', secondary: ['Sleepy', 'Dreamy'], category: 'Sleep & Calm', aliases: ['crescent moon', 'moon', 'night'], keywords: ['moon', 'night', 'sleepy', 'calm', 'dreamy', 'evening'] },
-
-    '😌': { primary: 'Peaceful', secondary: ['Relaxed', 'Happy'], category: 'Sleep & Calm', aliases: ['relieved face', 'calm', 'serene'], keywords: ['peaceful', 'calm', 'relieved', 'serene', 'zen', 'breathe'] },
-
-    '💤': { primary: 'Sleepy', secondary: ['Relaxed'], category: 'Sleep & Calm', aliases: ['zzz', 'sleeping symbol', 'snore'], keywords: ['zzz', 'sleep', 'sleepy', 'tired', 'nap', 'rest'] },
-
-
-
-    /* Thinking & Curiosity */
-
-    '🤔': { primary: 'Thinking', secondary: ['Curious', 'Confused'], category: 'Thinking & Curiosity', aliases: ['thinking face', 'hmm', 'pondering'], keywords: ['think', 'thinking', 'hmm', 'wonder', 'ponder', 'question'] },
-
-    '🧐': { primary: 'Curious', secondary: ['Thinking'], category: 'Thinking & Curiosity', aliases: ['face with monocle', 'inspecting'], keywords: ['curious', 'monocle', 'inspect', 'investigate', 'thinking', 'clue'] },
-
-    '💭': { primary: 'Thinking', secondary: ['Dreamy'], category: 'Thinking & Curiosity', aliases: ['thought balloon', 'thought bubble'], keywords: ['thought', 'thinking', 'idea', 'daydream', 'mind', 'bubble'] },
-
-    '📚': { primary: 'Thinking', secondary: ['Motivation'], category: 'Thinking & Curiosity', aliases: ['books', 'study', 'reading'], keywords: ['books', 'study', 'read', 'learn', 'school', 'thinking'] },
-
-    '💡': { primary: 'Thinking', secondary: ['Amazed', 'Motivation'], category: 'Thinking & Curiosity', aliases: ['light bulb', 'idea', 'eureka'], keywords: ['idea', 'lightbulb', 'eureka', 'bright', 'thinking', 'smart'] },
-
-
-
-    /* Cool & Mischievous */
-
-    '😎': { primary: 'Cool', secondary: ['Happy', 'Motivation'], category: 'Cool & Confidence', aliases: ['sunglasses', 'cool', 'chill'], keywords: ['cool', 'sunglasses', 'chill', 'confident', 'awesome', 'smooth'] },
-
-    '😏': { primary: 'Mischievous', secondary: ['Cool'], category: 'Cool & Confidence', aliases: ['smirking face', 'smirk', 'sly'], keywords: ['smirk', 'mischievous', 'cheeky', 'sly', 'cool', 'flirt'] },
-
-    '🕶️': { primary: 'Cool', secondary: ['Mischievous'], category: 'Cool & Confidence', aliases: ['dark sunglasses', 'shades'], keywords: ['sunglasses', 'shades', 'cool', 'style', 'summer'] },
-
-    '✨': { primary: 'Dreamy', secondary: ['Cool', 'Amazed'], category: 'Cool & Confidence', aliases: ['sparkles', 'magic', 'shine'], keywords: ['sparkles', 'magic', 'shine', 'dreamy', 'cool', 'aesthetic'] },
-
-    '😈': { primary: 'Mischievous', secondary: ['Party'], category: 'Mischievous', aliases: ['smiling with horns', 'cheeky devil'], keywords: ['devil', 'mischievous', 'cheeky', 'naughty', 'prank', 'horns'] },
-
-    '😼': { primary: 'Mischievous', secondary: ['Cool'], category: 'Mischievous', aliases: ['cat with wry smile', 'smirk cat'], keywords: ['cat', 'smirk', 'mischievous', 'cheeky', 'sly', 'kitty'] },
-
-
-
-    /* Celebration, Sick, Surprise, Peaceful, Motivation, Spooky */
-
-    '🥳': { primary: 'Celebration', secondary: ['Party', 'Joyful'], category: 'Celebration', aliases: ['partying face', 'birthday', 'party'], keywords: ['party', 'celebration', 'birthday', 'celebrate', 'fun', 'hat'] },
-
-    '🎉': { primary: 'Celebration', secondary: ['Party', 'Joyful'], category: 'Celebration', aliases: ['party popper', 'tada', 'confetti'], keywords: ['party', 'celebration', 'tada', 'congrats', 'confetti', 'hooray'] },
-
-    '🎊': { primary: 'Celebration', secondary: ['Party'], category: 'Celebration', aliases: ['confetti ball', 'festive'], keywords: ['confetti', 'celebration', 'party', 'festive', 'congrats'] },
-
-    '🎈': { primary: 'Party', secondary: ['Celebration', 'Happy'], category: 'Celebration', aliases: ['balloon', 'red balloon'], keywords: ['balloon', 'party', 'birthday', 'celebration', 'float'] },
-
-    '🎁': { primary: 'Celebration', secondary: ['Love', 'Hope'], category: 'Celebration', aliases: ['wrapped gift', 'present'], keywords: ['gift', 'present', 'celebration', 'birthday', 'surprise'] },
-
-    '🍰': { primary: 'Celebration', secondary: ['Relaxed', 'Happy'], category: 'Celebration', aliases: ['shortcake', 'cake', 'sweet treat'], keywords: ['cake', 'dessert', 'sweet', 'celebration', 'birthday'] },
-
-    '🎂': { primary: 'Celebration', secondary: ['Party', 'Love'], category: 'Celebration', aliases: ['birthday cake', 'candles'], keywords: ['birthday', 'cake', 'celebration', 'party', 'candles'] },
-
-    '🤢': { primary: 'Disgusted', secondary: ['Sick'], category: 'Sick & Unwell', aliases: ['nauseated face', 'sick', 'gross'], keywords: ['sick', 'nauseous', 'disgusted', 'yuck', 'ill'] },
-
-    '🤮': { primary: 'Sick', secondary: ['Disgusted'], category: 'Sick & Unwell', aliases: ['vomiting face', 'ill', 'sick'], keywords: ['sick', 'ill', 'nausea', 'disgusted', 'unwell'] },
-
-    '🤒': { primary: 'Sick', secondary: ['Sad'], category: 'Sick & Unwell', aliases: ['face with thermometer', 'fever', 'sick'], keywords: ['sick', 'fever', 'thermometer', 'ill', 'unwell'] },
-
-    '🤕': { primary: 'Injured', secondary: ['Sick'], category: 'Sick & Unwell', aliases: ['head bandage', 'hurt', 'injured'], keywords: ['injured', 'hurt', 'bandage', 'pain', 'recover'] },
-
-    '💊': { primary: 'Sick', secondary: ['Hope'], category: 'Sick & Unwell', aliases: ['pill', 'medicine', 'health'], keywords: ['pill', 'medicine', 'sick', 'health', 'heal'] },
-
-    '😲': { primary: 'Shock', secondary: ['Amazed', 'Curious'], category: 'Surprise', aliases: ['astonished face', 'surprised', 'whoa'], keywords: ['surprised', 'astonished', 'shock', 'whoa', 'amazed'] },
-
-    '😮': { primary: 'Shock', secondary: ['Curious'], category: 'Surprise', aliases: ['open mouth', 'surprised', 'oh'], keywords: ['surprised', 'oh', 'shock', 'amazed', 'curious'] },
-
-    '😯': { primary: 'Shock', secondary: ['Thinking'], category: 'Surprise', aliases: ['hushed face', 'surprised'], keywords: ['surprised', 'hushed', 'quiet', 'shock'] },
-
-    '🤯': { primary: 'Mind Blown', secondary: ['Shock', 'Amazed'], category: 'Surprise', aliases: ['exploding head', 'mind blown', 'whoa'], keywords: ['mind blown', 'shock', 'amazed', 'wow', 'exploded'] },
-
-    '😇': { primary: 'Blessed', secondary: ['Peaceful', 'Happy'], category: 'Peaceful', aliases: ['smiling with halo', 'innocent', 'blessed'], keywords: ['blessed', 'halo', 'angel', 'peaceful', 'innocent', 'grateful'] },
-
-    '🕊️': { primary: 'Peaceful', secondary: ['Hope', 'Blessed'], category: 'Peaceful', aliases: ['dove', 'peace dove'], keywords: ['peace', 'peaceful', 'dove', 'calm', 'hope', 'gentle'] },
-
-    '🌿': { primary: 'Peaceful', secondary: ['Relaxed', 'Hope'], category: 'Peaceful', aliases: ['herb', 'green leaf', 'nature'], keywords: ['leaf', 'herb', 'nature', 'peaceful', 'calm', 'fresh'] },
-
-    '🍃': { primary: 'Peaceful', secondary: ['Relaxed', 'Dreamy'], category: 'Peaceful', aliases: ['leaf fluttering in wind', 'breeze'], keywords: ['leaves', 'leaf', 'wind', 'peaceful', 'nature', 'breeze'] },
-
-    '🌸': { primary: 'Peaceful', secondary: ['Loved', 'Happy'], category: 'Peaceful', aliases: ['cherry blossom', 'blossom', 'spring'], keywords: ['blossom', 'flower', 'spring', 'peaceful', 'love', 'happy'] },
-
-    '💪': { primary: 'Motivation', secondary: ['Determined', 'Cool'], category: 'Motivation', aliases: ['flexed biceps', 'strong', 'workout'], keywords: ['strong', 'muscle', 'motivation', 'determined', 'power', 'fit'] },
-
-    '🚀': { primary: 'Motivation', secondary: ['Amazed', 'Celebration'], category: 'Motivation', aliases: ['rocket', 'launch', 'blast off'], keywords: ['rocket', 'launch', 'motivation', 'ambition', 'fast', 'goal'] },
-
-    '⭐': { primary: 'Dreamy', secondary: ['Motivation', 'Amazed'], category: 'Dreamy & Stars', aliases: ['star', 'gold star'], keywords: ['star', 'dreamy', 'shine', 'night', 'motivation', 'favorite'] },
-
-    '🏆': { primary: 'Motivation', secondary: ['Celebration', 'Joyful'], category: 'Motivation', aliases: ['trophy', 'winner', 'champion'], keywords: ['trophy', 'win', 'champion', 'motivation', 'success', 'award'] },
-
-    '🎯': { primary: 'Motivation', secondary: ['Determined'], category: 'Motivation', aliases: ['bullseye', 'direct hit', 'goal'], keywords: ['target', 'goal', 'focus', 'determined', 'motivation', 'aim'] },
-
-    '👻': { primary: 'Spooky', secondary: ['Mischievous', 'Fear'], category: 'Spooky', aliases: ['ghost', 'boo', 'spooky'], keywords: ['ghost', 'spooky', 'halloween', 'boo', 'haunted'] },
-
-    '🎃': { primary: 'Spooky', secondary: ['Celebration', 'Mischievous'], category: 'Spooky', aliases: ['jack-o-lantern', 'pumpkin', 'halloween'], keywords: ['pumpkin', 'halloween', 'spooky', 'autumn', 'festive'] },
-
-    '🕸️': { primary: 'Spooky', secondary: ['Fear'], category: 'Spooky', aliases: ['spider web', 'cobweb'], keywords: ['web', 'spider', 'spooky', 'halloween', 'cobweb'] },
-
-    '🕷️': { primary: 'Spooky', secondary: ['Fear'], category: 'Spooky', aliases: ['spider', 'creepy crawly'], keywords: ['spider', 'spooky', 'halloween', 'web'] }
-
-  };
-
-
-
-  var RULES = [
-
-    { emotion: 'Adult / Sensitive', keys: ['18+', 'adult', 'prohibited', 'forbidden', 'restricted', 'biohazard', 'radioactive', 'warning', 'caution', 'no entry', 'no smoking', 'no littering', 'no pedestrians', 'no bicycles', 'no mobile phones', 'non-potable'] },
-
-    { emotion: 'Broken Heart',    keys: ['broken heart', 'heartbreak'] },
-
-    { emotion: 'Heartbroken',     keys: ['wilted flower', 'loudly crying', 'sob'] },
-
-    { emotion: 'Celebration',     keys: ['partying', 'confetti', 'party popper', 'celebrat', 'firework', 'birthday cake', 'wrapped gift', 'shortcake'] },
-
-    { emotion: 'Party',           keys: ['balloon', 'champagne', 'festive'] },
-
-    { emotion: 'Love',            keys: ['red heart', 'sparkling heart', 'two hearts', 'revolving hearts', 'heart with ribbon', 'rose', 'love letter', 'romance', 'cupid'] },
-
-    { emotion: 'Loved',           keys: ['smiling face with hearts', 'adore'] },
-
-    { emotion: 'Romantic',        keys: ['heart-eyes', 'heart eyes', 'kissing'] },
-
-    { emotion: 'Affection',       keys: ['blowing a kiss', 'kiss', 'affection', 'xoxo'] },
-
-    { emotion: 'Laughing',        keys: ['rolling on the floor laughing', 'tears of joy', 'squinting face with tongue', 'laughing cat'] },
-
-    { emotion: 'Funny',           keys: ['funny', 'hilarious', 'lol', 'clown', 'zany', 'joker'] },
-
-    { emotion: 'Mischievous',     keys: ['smiling face with horns', 'angry face with horns', 'smirking cat', 'mischievous', 'cheeky', 'imp'] },
-
-    { emotion: 'Furious',         keys: ['face with symbols on mouth', 'furious', 'enraged'] },
-
-    { emotion: 'Angry',           keys: ['angry face', 'pouting face', 'rage', 'mad', 'annoyed', 'grumpy'] },
-
-    { emotion: 'Determined',      keys: ['face with steam from nose', 'triumph', 'determined', 'bullseye'] },
-
-    { emotion: 'Motivation',      keys: ['hundred points', 'flexed biceps', 'trophy', 'medal', 'rocket', 'goal'] },
-
-    { emotion: 'Mind Blown',      keys: ['exploding head', 'mind blown'] },
-
-    { emotion: 'Amazed',          keys: ['star-struck', 'excited', 'sparkler'] },
-
-    { emotion: 'Cool',            keys: ['sunglasses', 'smirking face', 'cool', 'chill'] },
-
-    { emotion: 'Calm Night',      keys: ['crescent moon', 'full moon', 'new moon', 'night sky', 'milky way'] },
-
-    { emotion: 'Sleepy',          keys: ['sleeping face', 'yawning face', 'zzz', 'person in bed', 'sleepy'] },
-
-    { emotion: 'Relaxed',         keys: ['drooling face', 'hot springs', 'relax', 'unwind'] },
-
-    { emotion: 'Peaceful',        keys: ['relieved face', 'smiling face with halo', 'dove', 'herb', 'leaf fluttering', 'cherry blossom', 'peace', 'calm', 'zen'] },
-
-    { emotion: 'Sad',             keys: ['crying face', 'disappointed face', 'pensive face', 'worried face', 'frowning face', 'crying cat', 'droplet', 'sad', 'tear', 'lonely'] },
-
-    { emotion: 'Shock',           keys: ['face screaming in fear', 'astonished face', 'face with open mouth', 'hushed face', 'shock', 'surprised'] },
-
-    { emotion: 'Fear',            keys: ['fearful face', 'scared', 'afraid', 'ghost', 'spider web', 'spider'] },
-
-    { emotion: 'Nervous',         keys: ['anxious face with sweat', 'confounded face', 'nervous', 'anxious', 'worried'] },
-
-    { emotion: 'Sick',            keys: ['nauseated face', 'face vomiting', 'face with thermometer', 'face with head-bandage', 'pill', 'sick', 'fever', 'ill', 'disgusted'] },
-
-    { emotion: 'Thinking',        keys: ['thinking face', 'face with monocle', 'thought bubble', 'light bulb', 'books', 'think', 'curious', 'idea'] },
-
-    { emotion: 'Confused',        keys: ['face with crossed-out eyes', 'face with spiral eyes', 'confused face', 'upside-down face', 'dizzy', 'confused'] },
-
-    { emotion: 'Hope',            keys: ['rainbow', 'sunrise', 'sun behind small cloud', 'hope', 'dawn'] },
-
-    { emotion: 'Dreamy',          keys: ['glowing star', 'star', 'sparkles', 'cloud', 'dreamy'] },
-
-    { emotion: 'Happy',           keys: ['grinning face', 'beaming face', 'smiling face', 'grinning cat', 'happy', 'smile'] }
-
-  ];
-
-
-
-  var CAT_DEFAULTS = {
-
-    'smileys-emotion': 'Happy',
-
-    'people-body': 'Happy',
-
-    'animals-nature': 'Peaceful',
-
-    'food-drink': 'Relaxed',
-
-    'activities': 'Celebration',
-
-    'travel-places': 'Hope',
-
-    'objects': 'Thinking',
-
-    'symbols': 'Love',
-
-    'flags': 'Motivation'
-
-  };
-
-
-
-  function isSensitiveEmotion(emotionName) {
-
-    return emotionName === 'Adult / Sensitive' || emotionName === 'Warning & Safety' || emotionName === 'Adult & Restricted';
-
-  }
-
-
-
-  function analyzeEmoji(ch, label, tags, cat) {
-
-    var cleanCh = String(ch || '').trim();
-
-    var override = SEMANTIC_OVERRIDES[cleanCh];
-
-    var cleanLabel = String(label || '').trim();
-
-    var cleanTags = Array.isArray(tags) ? tags.slice() : [];
-
-
-
-    if (override) {
-
-      var allKeywords = cleanTags.concat(override.keywords || [], override.aliases || [], [override.primary].concat(override.secondary || []), [override.category]);
-
-      var uniqueKw = [];
-
-      allKeywords.forEach(function(w) {
-
-        var lw = String(w || '').toLowerCase().trim();
-
-        if (lw && uniqueKw.indexOf(lw) === -1) uniqueKw.push(lw);
-
-      });
-
-      return {
-
-        emoji: cleanCh,
-
-        label: cleanLabel || override.aliases[0] || cleanCh,
-
-        category: cat || 'symbols',
-
-        semanticCategory: override.category,
-
-        primaryEmotion: override.primary,
-
-        secondaryEmotions: override.secondary || [],
-
-        aliases: override.aliases || [],
-
-        keywords: uniqueKw,
-
-        sensitive: isSensitiveEmotion(override.primary),
-
-        searchText: (cleanCh + ' ' + cleanLabel + ' ' + uniqueKw.join(' ')).toLowerCase()
-
-      };
-
-    }
-
-
-
-    var hay = (cleanCh + ' ' + cleanLabel + ' ' + cleanTags.join(' ')).toLowerCase();
-
-    var matchedPrimary = null;
-
-    for (var i = 0; i < RULES.length; i++) {
-
-      var r = RULES[i];
-
-      for (var j = 0; j < r.keys.length; j++) {
-
-        if (hay.indexOf(r.keys[j]) !== -1) {
-
-          matchedPrimary = r.emotion;
-
-          break;
-
-        }
-
-      }
-
-      if (matchedPrimary) break;
-
-    }
-
-
-
-    var primary = matchedPrimary || CAT_DEFAULTS[cat] || 'Happy';
-
-    var kwList = cleanTags.concat(cleanLabel.split(/\s+/), [primary.toLowerCase()]);
-
-    var uniq = [];
-
-    kwList.forEach(function(item) {
-
-      var s = String(item || '').toLowerCase().replace(/[^a-z0-9+\-]/g, '');
-
-      if (s && uniq.indexOf(s) === -1) uniq.push(s);
-
-    });
-
-
-
-    return {
-
-      emoji: cleanCh,
-
-      label: cleanLabel || cleanCh,
-
-      category: cat || 'symbols',
-
-      semanticCategory: primary,
-
-      primaryEmotion: primary,
-
-      secondaryEmotions: [],
-
-      aliases: cleanLabel ? [cleanLabel.toLowerCase()] : [],
-
-      keywords: uniq,
-
-      sensitive: isSensitiveEmotion(primary),
-
-      searchText: (cleanCh + ' ' + cleanLabel + ' ' + uniq.join(' ')).toLowerCase()
-
-    };
-
-  }
-
-
-
-  return {
-
-    analyzeEmoji: analyzeEmoji,
-
-    isSensitiveEmotion: isSensitiveEmotion,
-
-    SEMANTIC_OVERRIDES: SEMANTIC_OVERRIDES
-
-  };
-
-})();
-
-
-
-/* ==========================================================================
-
-   3. THEME MANAGER & COLOR PALETTE ENGINE (Strictly Color — Zero Font Logic)
-
-   ========================================================================== */
-
-function parseHex(hex) {
-
-  var h = String(hex || '#fffef5').replace('#', '').trim();
-
-  if (h.length === 3) h = h.split('').map(function(c){ return c + c; }).join('');
-
-  var n = parseInt(h.slice(0, 6), 16);
-
-  if (isNaN(n)) return [255, 254, 245];
-
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-
-}
-
-function relLuminance(hex) {
-
-  var rgb = parseHex(hex).map(function(v){
-
-    var s = v / 255;
-
-    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-
-  });
-
-  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-
-}
-
-function contrastRatio(hex1, hex2) {
-
-  var l1 = relLuminance(hex1), l2 = relLuminance(hex2);
-
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-
-}
-
-function pickReadableInk(bgHex, preferredHex) {
-
-  if (preferredHex && contrastRatio(bgHex, preferredHex) >= 4.2) return preferredHex;
-
-  var darks = ['#1c1917', '#1e293b', '#18241b', '#261420'];
-
-  var lights = ['#f8fafc', '#fffbeb', '#f3e8ff', '#e0f2fe'];
-
-  var pool = relLuminance(bgHex) > 0.36 ? darks.concat(lights) : lights.concat(darks);
-
-  var best = pool[0], bestCr = contrastRatio(bgHex, best);
-
-  for (var i = 1; i < pool.length; i++) {
-
-    var cr = contrastRatio(bgHex, pool[i]);
-
-    if (cr >= 4.5) return pool[i];
-
-    if (cr > bestCr) { best = pool[i]; bestCr = cr; }
-
-  }
-
-  return best;
-
-}
-
-
-
-var EMOTION_SEEDS = {
-
-  'Happy':             { badge:'☀️', stickers:['😊','☀️','🌻','🎈','💛','🌼'], words:['sunshine!','so happy!','bright day'], bg:'linear-gradient(135deg,#fef08a,#fdba74,#fef9c3)', colors:[['#fffbeb','#f59e0b','#fef08a','#b45309','#fcd34d'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fdba74'],['#f0f9ff','#0284c7','#bae6fd','#0369a1','#7dd3fc'],['#fefce8','#ca8a04','#fef08a','#854d0e','#fde047']] },
-
-  'Cheerful':          { badge:'😄', stickers:['😄','🌈','🎈','✨','🌻','☀️'], words:['cheerful!','high spirits!','grin!'], bg:'linear-gradient(135deg,#fde047,#fca5a5,#93c5fd)', colors:[['#fffdf7','#fb923c','#fde68a','#c2410c','#fdba74'],['#f0fdf4','#22c55e','#bbf7d0','#15803d','#86efac'],['#eff6ff','#3b82f6','#bfdbfe','#1d4ed8','#93c5fd']] },
-
-  'Joyful':            { badge:'😁', stickers:['😁','🎉','🌟','🦋','☀️','🎈'], words:['pure joy!','beaming!','elated!'], bg:'linear-gradient(120deg,#fef08a,#86efac,#67e8f9)', colors:[['#fefce8','#16a34a','#fef08a','#166534','#86efac'],['#ecfeff','#06b6d4','#cffafe','#0e7490','#67e8f9']] },
-
-  'Funny':             { badge:'🤣', stickers:['🤣','🤡','💥','🎭','😂','🎈'], words:['hilarious!','lol!!','ridiculous!'], bg:'linear-gradient(135deg,#fde047,#fca5a5,#93c5fd)', colors:[['#fffef2','#ef4444','#fde047','#b91c1c','#fca5a5'],['#fdf4ff','#d946ef','#f0abfc','#86198f','#e879f9']] },
-
-  'Laughing':          { badge:'😂', stickers:['😂','😹','🍿','💫','🤣','✨'], words:['tears of joy!','chuckle!','rofl!'], bg:'linear-gradient(135deg,#fde047,#fbcfe8,#a5f3fc)', colors:[['#fffbeb','#f43f5e','#fde047','#be123c','#fda4af'],['#f0fdf4','#10b981','#bbf7d0','#047857','#6ee7b7']] },
-
-  'Loved':             { badge:'🥰', stickers:['🥰','❤️','🌹','✨','💕','🌷'], words:['so loved!','blossom','tender'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3'],['#fdf2f8','#db2777','#fbcfe8','#9d174d','#f9a8d4']] },
-
-  'Romantic':          { badge:'😍', stickers:['😍','🌹','💌','✨','💖','💕'], words:['heart-eyes','enchanted','velvet'], bg:'radial-gradient(circle at 25% 25%,#fbcfe8,#f3e8ff 55%,#ffe4e6)', colors:[['#fdf2f8','#be185d','#fbcfe8','#831843','#f472b6'],['#fff1f2','#e11d48','#fecdd3','#9f1239','#fb7185']] },
-
-  'Affection':         { badge:'😘', stickers:['😘','💝','🌹','✨','💕','🍑'], words:['xoxo','warmth','fondness'], bg:'linear-gradient(135deg,#ffedd5,#ffe4e6,#fef3c7)', colors:[['#fff7ed','#f43f5e','#fed7aa','#be123c','#fda4af']] },
-
-  'Cool':              { badge:'😎', stickers:['😎','🕶️','⚡','🌊','✨','🔥'], words:['smooth','iced','zero chill'], bg:'linear-gradient(135deg,#082f49,#0f172a,#164e63)', colors:[['#f0fdfa','#0d9488','#99f6e4','#0f766e','#5eead4'],['#091322','#06b6d4','#164e63','#67e8f9','#155e75']] },
-
-  'Amazed':            { badge:'🤩', stickers:['🤩','⭐','🎆','✨','🚀','🌟'], words:['star-struck!','wow!','stoked!'], bg:'linear-gradient(135deg,#f0abfc,#fde047,#38bdf8)', colors:[['#fdf4ff','#e879f9','#f5d0fe','#a21caf','#e879f9'],['#fffbeb','#f59e0b','#fde047','#b45309','#fbbf24']] },
-
-  'Peaceful':          { badge:'😌', stickers:['😌','🌿','🦋','🍃','🕊️','🌸'], words:['stillness','breathe','at ease'], bg:'linear-gradient(135deg,#ecfdf5,#f0fdf4,#fef9c3)', colors:[['#f3f7f4','#4d7c0f','#dcfce7','#365314','#bbf7d0'],['#f0fdfa','#0d9488','#ccfbf1','#115e59','#99f6e4'],['#faf8f5','#856404','#f5efe6','#5c4714','#e6dccb']] },
-
-  'Blessed':           { badge:'😇', stickers:['😇','🕊️','🌿','✨','🌸','☀️'], words:['blessed','grateful','grace'], bg:'linear-gradient(135deg,#fef9c3,#e0f2fe,#fae8ff)', colors:[['#fffdf7','#eab308','#fef08a','#854d0e','#fde047']] },
-
-  'Sleepy':            { badge:'😴', stickers:['😴','🌙','☁️','⭐','💤','✨'], words:['zzz...','drift off','heavy eyes'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#818cf8','#1e1b4b','#c7d2fe','#312e81']] },
-
-  'Relaxed':           { badge:'🤤', stickers:['🤤','🍃','🦋','☕','🌿','🌴'], words:['unwound','easygoing','mellow'], bg:'linear-gradient(135deg,#ccfbf1,#fef9c3,#dcfce7)', colors:[['#f0fdfa','#14b8a6','#ccfbf1','#0f766e','#5eead4']] },
-
-  'Sad':               { badge:'😢', stickers:['😢','🌧️','💧','☁️','☔','💦'], words:['heavy sky','blue days','soft ache'], bg:'linear-gradient(180deg,#cbd5e1,#94a3b8,#64748b)', colors:[['#eef3f8','#475569','#cbd5e1','#334155','#94a3b8']] },
-
-  'Heartbroken':       { badge:'😭', stickers:['😭','🌧️','💧','☁️','💔','🥀'], words:['aching','unspoken','deep ache'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337']] },
-
-  'Lonely':            { badge:'😔', stickers:['😔','🌙','☁️','💧','🕯️','🍂'], words:['solitude','quiet room','far away'], bg:'linear-gradient(135deg,#e2e8f0,#ddd6fe,#cbd5e1)', colors:[['#f1f5f9','#6366f1','#e0e7ff','#3730a3','#c7d2fe']] },
-
-  'Disappointed':      { badge:'😞', stickers:['😞','☁️','💧','🌧️','🍂','⏳'], words:['let down','expected more','sigh'], bg:'linear-gradient(135deg,#e5e7eb,#d1d5db,#fed7aa)', colors:[['#f9fafb','#6b7280','#e5e7eb','#374151','#d1d5db']] },
-
-  'Angry':             { badge:'😡', stickers:['😡','🔥','⚡','💢','💥','🌋'], words:['GRR!','not today!','boiling'], bg:'linear-gradient(135deg,#fecaca,#fca5a5,#fde047)', colors:[['#fff1f2','#dc2626','#fecaca','#991b1b','#f87171']] },
-
-  'Furious':           { badge:'🤬', stickers:['🤬','🔥','⚡','💥','💢','🌋'], words:['FURIOUS!','red alert!','blazing'], bg:'linear-gradient(135deg,#450a0a,#7f1d1d,#18181b)', colors:[['#2b0909','#ef4444','#7f1d1d','#fca5a5','#991b1b']] },
-
-  'Determined':        { badge:'😤', stickers:['😤','🔥','⚡','🎯','💪','🚀'], words:['locked in!','no excuses!','onward'], bg:'linear-gradient(135deg,#e0f2fe,#f1f5f9,#fef08a)', colors:[['#f8fafc','#0284c7','#e0f2fe','#0f172a','#7dd3fc']] },
-
-  'Fear':              { badge:'😨', stickers:['😨','👻','🌑','⚡','☁️','🕯️'], words:['shivers','shadows','on edge'], bg:'linear-gradient(160deg,#090d16,#2e1065,#1e1b4b)', colors:[['#140f24','#a855f7','#2e1065','#e9d5ff','#4c1d95']] },
-
-  'Nervous':           { badge:'😰', stickers:['😰','💧','🍃','💓','☁️','😅'], words:['butterflies','on edge','deep breath'], bg:'linear-gradient(135deg,#e0e7ff,#fef9c3,#cffafe)', colors:[['#f8fafc','#6366f1','#e0e7ff','#3730a3','#c7d2fe']] },
-
-  'Shock':             { badge:'😱', stickers:['😱','⚡','💥','🎆','😲','✨'], words:['WHOA!','no way!','stunned!'], bg:'linear-gradient(135deg,#fae8ff,#fde047,#fecaca)', colors:[['#fdf4ff','#d946ef','#f5d0fe','#86198f','#e879f9']] },
-
-  'Embarrassed':       { badge:'😳', stickers:['😳','🌷','💕','✨','🙈','🍑'], words:['blushing!','oops!','so shy!'], bg:'linear-gradient(135deg,#ffe4e6,#ffedd5,#fae8ff)', colors:[['#fff1f2','#f43f5e','#fecdd3','#9f1239','#fda4af']] },
-
-  'Thinking':          { badge:'🤔', stickers:['🤔','💡','📓','✨','🧐','💭'], words:['hmm...','pondering','connecting dots'], bg:'linear-gradient(135deg,#f5efe6,#ede4d3,#e2e8f0)', colors:[['#faf6ee','#92400e','#fde68a','#78350f','#d6c7b2']] },
-
-  'Curious':           { badge:'🧐', stickers:['🧐','🔍','✨','💡','🗺️','🌟'], words:['investigating','curious','clues'], bg:'linear-gradient(135deg,#e0f2fe,#fef3c7,#ede9fe)', colors:[['#f0f9ff','#0284c7','#e0f2fe','#0369a1','#bae6fd']] },
-
-  'Confused':          { badge:'😵', stickers:['😵','🌀','❓','✨','🤷','☁️'], words:['wait what?','tangled','huh?!'], bg:'linear-gradient(135deg,#e0e7ff,#fae8ff,#cffafe)', colors:[['#eef2ff','#6366f1','#e0e7ff','#3730a3','#a5b4fc']] },
-
-  'Mind Blown':        { badge:'🤯', stickers:['🤯','🎆','💥','🌌','⚡','✨'], words:['MIND BLOWN!','galaxy brain!','boom!'], bg:'linear-gradient(135deg,#3b0764,#831843,#0f172a)', colors:[['#180b2b','#f43f5e','#3b0764','#fde047','#701a75']] },
-
-  'Celebration':       { badge:'🥳', stickers:['🥳','🎉','🎊','🎈','🎆','🎁'], words:['CELEBRATE!','cheers!','milestone!'], bg:'linear-gradient(120deg,#fde047,#fda4af,#c4b5fd,#67e8f9,#86efac)', colors:[['#fffbeb','#ec4899','#fde047','#7e22ce','#f472b6']] },
-
-  'Sick':              { badge:'🤒', stickers:['🤒','🍵','☁️','💧','🤧','💊'], words:['under weather','resting up','take it slow'], bg:'linear-gradient(135deg,#ecfccb,#f1f5f9,#fef9c3)', colors:[['#f7fee7','#65a30d','#ecfccb','#3f6212','#bef264']] },
-
-  'Injured':           { badge:'🤕', stickers:['🤕','🩹','🌿','💤','🍃','💊'], words:['healing up','careful','take it easy'], bg:'linear-gradient(135deg,#fef3c7,#e2e8f0,#fce7f3)', colors:[['#fffbeb','#d97706','#fef3c7','#92400e','#fcd34d']] },
-
-  'Cold':              { badge:'🥶', stickers:['🥶','❄️','☁️','💧','🧣','☃️'], words:['brrrr!','freezing','chilly'], bg:'linear-gradient(135deg,#e0f2fe,#f0f9ff,#cffafe)', colors:[['#ecfeff','#0284c7','#cffafe','#0c4a6e','#7dd3fc']] },
-
-  'Hot':               { badge:'🥵', stickers:['🥵','☀️','🔥','🌻','🥤','✨'], words:['so hot!','melting','scorcher'], bg:'linear-gradient(135deg,#fed7aa,#fca5a5,#fde047)', colors:[['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c']] },
-
-  'Disgusted':         { badge:'🤢', stickers:['🤢','🍋','🌿','🍃','🙄','☁️'], words:['yuck!','no thanks','ugh'], bg:'linear-gradient(135deg,#ecfccb,#d9f99d,#f0fdf4)', colors:[['#f7fee7','#4d7c0f','#d9f99d','#365314','#a3e635']] },
-
-  'Mischievous':       { badge:'😈', stickers:['😈','🔥','⚡','✨','😏','🃏'], words:['cheeky!','plot twist','sneaky'], bg:'linear-gradient(135deg,#2e1065,#4c1d95,#831843)', colors:[['#190b2e','#c084fc','#3b0764','#f3e8ff','#6b21a8']] },
-
-  'Spooky':            { badge:'👻', stickers:['👻','🎃','🕸️','🕷️','🌙','✨'], words:['BOO!','spooky','haunted'], bg:'linear-gradient(160deg,#090712,#2e1065,#1c1917)', colors:[['#120d1d','#a855f7','#2e1065','#e9d5ff','#4c1d95']] },
-
-  'Love':              { badge:'❤️', stickers:['❤️','🌹','✨','💖','💕','🥰'], words:['with love','endless','heart'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3']] },
-
-  'Broken Heart':      { badge:'💔', stickers:['💔','🌧️','💧','🥀','☁️','😭'], words:['heartbreak','shattered','mending'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337']] },
-
-  'Motivation':        { badge:'💪', stickers:['💪','🚀','⭐','🏆','🎯','🔥'], words:['100%','level up!','crush it!'], bg:'linear-gradient(135deg,#fef08a,#fed7aa,#bbf7d0)', colors:[['#fffbeb','#d97706','#fef08a','#78350f','#fbbf24']] },
-
-  'Party':             { badge:'🎉', stickers:['🎉','🎈','🎊','🥳','🎆','🎂'], words:['party time!','woo!','confetti'], bg:'linear-gradient(135deg,#ff5fa2,#ffd93d,#4cd7f6)', colors:[['#fff4fb','#ff2e93','#ffe14d','#9b5de5','#ffc4e1']] },
-
-  'Hope':              { badge:'🌈', stickers:['🌈','🌅','🕊️','✨','🦋','☀️'], words:['new dawn','bright ahead','hopeful'], bg:'linear-gradient(135deg,#e0f2fe,#dcfce7,#fae8ff)', colors:[['#f0fdf4','#0ea5e9','#bbf7d0','#0369a1','#7dd3fc']] },
-
-  'Dreamy':            { badge:'⭐', stickers:['⭐','🌙','☁️','✨','🌟','🦋'], words:['daydream','starlight','floating'], bg:'linear-gradient(135deg,#f3e8ff,#e0e7ff,#fce7f3)', colors:[['#faf5ff','#a855f7','#e9d5ff','#581c87','#d8b4fe']] },
-
-  'Calm Night':        { badge:'🌙', stickers:['🌙','⭐','☁️','✨','🦉','🌌'], words:['starry night','serene','moonbeam'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#60a5fa','#1e1b4b','#bae6fd','#312e81']] },
-
-  'Adult / Sensitive': { badge:'🔞', stickers:['⚠️','🔞','🚫','⛔','☣️','🔒'], words:['18+ note','restricted','sensitive'], bg:'linear-gradient(135deg,#fef2f2,#ffedd5,#f1f5f9)', colors:[['#fffafa','#dc2626','#fee2e2','#991b1b','#fca5a5'],['#fff8f6','#b45309','#ffedd5','#78350f','#fdba74']] }
-
+var PENS = {
+  pen1: { font: "'Patrick Hand', cursive", size: "19.5px", weight: "400", ls: "0.25px", lh: "30px" },
+  pen2: { font: "'Caveat', cursive",       size: "22px",   weight: "600", ls: "0.3px",  lh: "30px" },
+  pen3: { font: "'Kalam', cursive",        size: "18px",   weight: "400", ls: "0.15px", lh: "30px" }
 };
 
+function applyNotebookPen(penKey) {
+  var p = PENS[penKey] || PENS.pen1;
+  var r = document.documentElement.style;
+  r.setProperty('--pen-font', p.font);
+  r.setProperty('--pen-size', p.size);
+  r.setProperty('--pen-weight', p.weight);
+  r.setProperty('--pen-ls', p.ls);
+  r.setProperty('--pen-lh', p.lh);
+  ss(K.pen, penKey in PENS ? penKey : 'pen1');
+}
+applyNotebookPen(gs(K.pen) || 'pen1');
 
+/* ==========================================================================
+   2. CONTRAST-SAFE COLOR PALETTES (COLOR ONLY — NEVER ALTERS FONT!)
+   ========================================================================== */
+function parseHex(hex) {
+  var h = String(hex || '#fffef5').replace('#', '').trim();
+  if (h.length === 3) h = h.split('').map(function(c){ return c + c; }).join('');
+  var n = parseInt(h.slice(0, 6), 16);
+  if (isNaN(n)) return [255, 254, 245];
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function relLuminance(hex) {
+  var rgb = parseHex(hex).map(function(v){
+    var s = v / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+function contrastRatio(hex1, hex2) {
+  var l1 = relLuminance(hex1), l2 = relLuminance(hex2);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+function pickReadableInk(bgHex, preferredHex) {
+  if (preferredHex && contrastRatio(bgHex, preferredHex) >= 4.2) return preferredHex;
+  var darks = ['#1c1917', '#1e293b', '#18241b', '#261420'];
+  var lights = ['#f8fafc', '#fffbeb', '#f3e8ff', '#e0f2fe'];
+  var pool = relLuminance(bgHex) > 0.36 ? darks.concat(lights) : lights.concat(darks);
+  var best = pool[0], bestCr = contrastRatio(bgHex, best);
+  for (var i = 1; i < pool.length; i++) {
+    var cr = contrastRatio(bgHex, pool[i]);
+    if (cr >= 4.5) return pool[i];
+    if (cr > bestCr) { best = pool[i]; bestCr = cr; }
+  }
+  return best;
+}
 
-var ThemeManager = (function() {
+var EMOTION_SEEDS = {
+  'Happy':        { badge:'☀️', stickers:['😊','☀️','🌻','💛'], words:['sunshine!','so happy!','bright day'], bg:'linear-gradient(135deg,#fef08a,#fdba74,#fef9c3)', colors:[['#fffbeb','#f59e0b','#fef08a','#b45309','#fcd34d'],['#fff7ed','#ea580c','#fed7aa','#9a3412','#fdba74'],['#f0f9ff','#0284c7','#bae6fd','#0369a1','#7dd3fc'],['#fefce8','#ca8a04','#fef08a','#854d0e','#fde047']] },
+  'Cheerful':     { badge:'😄', stickers:['😄','🌈','🎈','✨'], words:['cheerful!','high spirits!','grin!'], bg:'linear-gradient(135deg,#fde047,#fca5a5,#93c5fd)', colors:[['#fffdf7','#fb923c','#fde68a','#c2410c','#fdba74'],['#f0fdf4','#22c55e','#bbf7d0','#15803d','#86efac'],['#eff6ff','#3b82f6','#bfdbfe','#1d4ed8','#93c5fd']] },
+  'Joyful':       { badge:'😁', stickers:['😁','🎉','🌟','🦋'], words:['pure joy!','beaming!','elated!'], bg:'linear-gradient(120deg,#fef08a,#86efac,#67e8f9)', colors:[['#fefce8','#16a34a','#fef08a','#166534','#86efac'],['#ecfeff','#06b6d4','#cffafe','#0e7490','#67e8f9']] },
+  'Funny':        { badge:'🤣', stickers:['🤣','🤡','💥','🎭'], words:['hilarious!','lol!!','ridiculous!'], bg:'linear-gradient(135deg,#fde047,#fca5a5,#93c5fd)', colors:[['#fffef2','#ef4444','#fde047','#b91c1c','#fca5a5'],['#fdf4ff','#d946ef','#f0abfc','#86198f','#e879f9']] },
+  'Laughing':     { badge:'😂', stickers:['😂','😹','🍿','💫'], words:['tears of joy!','chuckle!','rofl!'], bg:'linear-gradient(135deg,#fde047,#fbcfe8,#a5f3fc)', colors:[['#fffbeb','#f43f5e','#fde047','#be123c','#fda4af'],['#f0fdf4','#10b981','#bbf7d0','#047857','#6ee7b7']] },
+  'Loved':        { badge:'🥰', stickers:['🥰','🌸','💕','🌷'], words:['so loved!','blossom','tender'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3'],['#fdf2f8','#db2777','#fbcfe8','#9d174d','#f9a8d4']] },
+  'Romantic':     { badge:'😍', stickers:['😍','🌹','💌','✨'], words:['heart-eyes','enchanted','velvet'], bg:'radial-gradient(circle at 25% 25%,#fbcfe8,#f3e8ff 55%,#ffe4e6)', colors:[['#fdf2f8','#be185d','#fbcfe8','#831843','#f472b6'],['#fff1f2','#e11d48','#fecdd3','#9f1239','#fb7185']] },
+  'Affection':    { badge:'😘', stickers:['😘','🍑','💝','☀️'], words:['xoxo','warmth','fondness'], bg:'linear-gradient(135deg,#ffedd5,#ffe4e6,#fef3c7)', colors:[['#fff7ed','#f43f5e','#fed7aa','#be123c','#fda4af']] },
+  'Cool':         { badge:'😎', stickers:['😎','🕶️','⚡','🌊'], words:['smooth','iced','zero chill'], bg:'linear-gradient(135deg,#082f49,#0f172a,#164e63)', colors:[['#f0fdfa','#0d9488','#99f6e4','#0f766e','#5eead4'],['#091322','#06b6d4','#164e63','#67e8f9','#155e75']] },
+  'Amazed':       { badge:'🤩', stickers:['🤩','⚡','🚀','🌟'], words:['star-struck!','wow!','stoked!'], bg:'linear-gradient(135deg,#f0abfc,#fde047,#38bdf8)', colors:[['#fdf4ff','#e879f9','#f5d0fe','#a21caf','#e879f9'],['#fffbeb','#f59e0b','#fde047','#b45309','#fbbf24']] },
+  'Peaceful':     { badge:'😌', stickers:['😌','🌿','🍵','🕊️'], words:['stillness','breathe','at ease'], bg:'linear-gradient(135deg,#ecfdf5,#f0fdf4,#fef9c3)', colors:[['#f3f7f4','#4d7c0f','#dcfce7','#365314','#bbf7d0'],['#f0fdfa','#0d9488','#ccfbf1','#115e59','#99f6e4'],['#faf8f5','#856404','#f5efe6','#5c4714','#e6dccb']] },
+  'Blessed':      { badge:'😇', stickers:['😇','✨','🕊️','☀️'], words:['blessed','grateful','grace'], bg:'linear-gradient(135deg,#fef9c3,#e0f2fe,#fae8ff)', colors:[['#fffdf7','#eab308','#fef08a','#854d0e','#fde047']] },
+  'Sleepy':       { badge:'😴', stickers:['😴','🌙','💤','⭐'], words:['zzz...','drift off','heavy eyes'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#818cf8','#1e1b4b','#c7d2fe','#312e81']] },
+  'Relaxed':      { badge:'🤤', stickers:['🤤','🍃','☕','🌴'], words:['unwound','easygoing','mellow'], bg:'linear-gradient(135deg,#ccfbf1,#fef9c3,#dcfce7)', colors:[['#f0fdfa','#14b8a6','#ccfbf1','#0f766e','#5eead4']] },
+  'Sad':          { badge:'😢', stickers:['😢','🌧️','💧','☁️'], words:['heavy sky','blue days','soft ache'], bg:'linear-gradient(180deg,#cbd5e1,#94a3b8,#64748b)', colors:[['#eef3f8','#475569','#cbd5e1','#334155','#94a3b8']] },
+  'Heartbroken':  { badge:'😭', stickers:['😭','💔','🥀','🌧️'], words:['aching','unspoken','deep ache'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337']] },
+  'Lonely':       { badge:'😔', stickers:['😔','🌙','🕯️','🍂'], words:['solitude','quiet room','far away'], bg:'linear-gradient(135deg,#e2e8f0,#ddd6fe,#cbd5e1)', colors:[['#f1f5f9','#6366f1','#e0e7ff','#3730a3','#c7d2fe']] },
+  'Disappointed': { badge:'😞', stickers:['😞','☁️','🍂','⏳'], words:['let down','expected more','sigh'], bg:'linear-gradient(135deg,#e5e7eb,#d1d5db,#fed7aa)', colors:[['#f9fafb','#6b7280','#e5e7eb','#374151','#d1d5db']] },
+  'Angry':        { badge:'😡', stickers:['😡','💢','🔥','⚡'], words:['GRR!','not today!','boiling'], bg:'linear-gradient(135deg,#fecaca,#fca5a5,#fde047)', colors:[['#fff1f2','#dc2626','#fecaca','#991b1b','#f87171']] },
+  'Furious':      { badge:'🤬', stickers:['🤬','💥','🔥','🌋'], words:['FURIOUS!','red alert!','blazing'], bg:'linear-gradient(135deg,#450a0a,#7f1d1d,#18181b)', colors:[['#2b0909','#ef4444','#7f1d1d','#fca5a5','#991b1b']] },
+  'Determined':   { badge:'😤', stickers:['😤','🎯','💪','🔥'], words:['locked in!','no excuses!','onward'], bg:'linear-gradient(135deg,#e0f2fe,#f1f5f9,#fef08a)', colors:[['#f8fafc','#0284c7','#e0f2fe','#0f172a','#7dd3fc']] },
+  'Fear':         { badge:'😨', stickers:['😨','👻','🌑','⚡'], words:['shivers','shadows','on edge'], bg:'linear-gradient(160deg,#090d16,#2e1065,#1e1b4b)', colors:[['#140f24','#a855f7','#2e1065','#e9d5ff','#4c1d95']] },
+  'Nervous':      { badge:'😰', stickers:['😰','😅','💓','🍃'], words:['butterflies','on edge','deep breath'], bg:'linear-gradient(135deg,#e0e7ff,#fef9c3,#cffafe)', colors:[['#f8fafc','#6366f1','#e0e7ff','#3730a3','#c7d2fe']] },
+  'Shock':        { badge:'😱', stickers:['😱','😲','⚡','💥'], words:['WHOA!','no way!','stunned!'], bg:'linear-gradient(135deg,#fae8ff,#fde047,#fecaca)', colors:[['#fdf4ff','#d946ef','#f5d0fe','#86198f','#e879f9']] },
+  'Embarrassed':  { badge:'😳', stickers:['😳','🙈','🌷','🍑'], words:['blushing!','oops!','so shy!'], bg:'linear-gradient(135deg,#ffe4e6,#ffedd5,#fae8ff)', colors:[['#fff1f2','#f43f5e','#fecdd3','#9f1239','#fda4af']] },
+  'Thinking':     { badge:'🤔', stickers:['🤔','💡','📓','🧐'], words:['hmm...','pondering','connecting dots'], bg:'linear-gradient(135deg,#f5efe6,#ede4d3,#e2e8f0)', colors:[['#faf6ee','#92400e','#fde68a','#78350f','#d6c7b2']] },
+  'Curious':      { badge:'🧐', stickers:['🧐','🔍','🗺️','💡'], words:['investigating','curious','clues'], bg:'linear-gradient(135deg,#e0f2fe,#fef3c7,#ede9fe)', colors:[['#f0f9ff','#0284c7','#e0f2fe','#0369a1','#bae6fd']] },
+  'Confused':     { badge:'😵', stickers:['😵','🌀','❓','🤷'], words:['wait what?','tangled','huh?!'], bg:'linear-gradient(135deg,#e0e7ff,#fae8ff,#cffafe)', colors:[['#eef2ff','#6366f1','#e0e7ff','#3730a3','#a5b4fc']] },
+  'Mind Blown':   { badge:'🤯', stickers:['🤯','💥','🌌','⚡'], words:['MIND BLOWN!','galaxy brain!','boom!'], bg:'linear-gradient(135deg,#3b0764,#831843,#0f172a)', colors:[['#180b2b','#f43f5e','#3b0764','#fde047','#701a75']] },
+  'Celebration':  { badge:'🥳', stickers:['🥳','🎉','🎊','🎂'], words:['CELEBRATE!','cheers!','milestone!'], bg:'linear-gradient(120deg,#fde047,#fda4af,#c4b5fd,#67e8f9,#86efac)', colors:[['#fffbeb','#ec4899','#fde047','#7e22ce','#f472b6']] },
+  'Sick':         { badge:'🤒', stickers:['🤒','🍵','🤧','🛏️'], words:['under weather','resting up','take it slow'], bg:'linear-gradient(135deg,#ecfccb,#f1f5f9,#fef9c3)', colors:[['#f7fee7','#65a30d','#ecfccb','#3f6212','#bef264']] },
+  'Injured':      { badge:'🤕', stickers:['🤕','🩹','🌿','💤'], words:['healing up','careful','take it easy'], bg:'linear-gradient(135deg,#fef3c7,#e2e8f0,#fce7f3)', colors:[['#fffbeb','#d97706','#fef3c7','#92400e','#fcd34d']] },
+  'Cold':         { badge:'🥶', stickers:['🥶','❄️','🧣','☃️'], words:['brrrr!','freezing','chilly'], bg:'linear-gradient(135deg,#e0f2fe,#f0f9ff,#cffafe)', colors:[['#ecfeff','#0284c7','#cffafe','#0c4a6e','#7dd3fc']] },
+  'Hot':          { badge:'🥵', stickers:['🥵','☀️','🔥','🥤'], words:['so hot!','melting','scorcher'], bg:'linear-gradient(135deg,#fed7aa,#fca5a5,#fde047)', colors:[['#fff7ed','#ea580c','#fed7aa','#9a3412','#fb923c']] },
+  'Disgusted':    { badge:'🤢', stickers:['🤢','🍋','🌿','🙄'], words:['yuck!','no thanks','ugh'], bg:'linear-gradient(135deg,#ecfccb,#d9f99d,#f0fdf4)', colors:[['#f7fee7','#4d7c0f','#d9f99d','#365314','#a3e635']] },
+  'Mischievous':  { badge:'😈', stickers:['😈','😏','🔥','🃏'], words:['cheeky!','plot twist','sneaky'], bg:'linear-gradient(135deg,#2e1065,#4c1d95,#831843)', colors:[['#190b2e','#c084fc','#3b0764','#f3e8ff','#6b21a8']] },
+  'Spooky':       { badge:'👻', stickers:['👻','🎃','🦇','🕸️'], words:['BOO!','spooky','haunted'], bg:'linear-gradient(160deg,#090712,#2e1065,#1c1917)', colors:[['#120d1d','#a855f7','#2e1065','#e9d5ff','#4c1d95']] },
+  'Love':         { badge:'❤️', stickers:['❤️','💖','💘','🌹'], words:['with love','endless','heart'], bg:'linear-gradient(135deg,#ffe4e6,#fbcfe8,#fae8ff)', colors:[['#fff1f2','#e11d48','#ffe4e6','#9f1239','#fecdd3']] },
+  'Broken Heart': { badge:'💔', stickers:['💔','🥀','🌧️','🖤'], words:['heartbreak','shattered','mending'], bg:'linear-gradient(135deg,#2a0814,#18181b,#3b0a1e)', colors:[['#1c1018','#e11d48','#4c0519','#fda4af','#881337']] },
+  'Motivation':   { badge:'💯', stickers:['💯','🔥','🚀','🏆'], words:['100%','level up!','crush it!'], bg:'linear-gradient(135deg,#fef08a,#fed7aa,#bbf7d0)', colors:[['#fffbeb','#d97706','#fef08a','#78350f','#fbbf24']] },
+  'Party':        { badge:'🎉', stickers:['🎉','🎈','🥳','🎂'], words:['party time!','woo!','confetti'], bg:'linear-gradient(135deg,#ff5fa2,#ffd93d,#4cd7f6)', colors:[['#fff4fb','#ff2e93','#ffe14d','#9b5de5','#ffc4e1']] },
+  'Hope':         { badge:'🌈', stickers:['🌈','🌅','🕊️','✨'], words:['new dawn','bright ahead','hopeful'], bg:'linear-gradient(135deg,#e0f2fe,#dcfce7,#fae8ff)', colors:[['#f0fdf4','#0ea5e9','#bbf7d0','#0369a1','#7dd3fc']] },
+  'Dreamy':       { badge:'⭐', stickers:['⭐','🌙','☁️','✨'], words:['daydream','starlight','floating'], bg:'linear-gradient(135deg,#f3e8ff,#e0e7ff,#fce7f3)', colors:[['#faf5ff','#a855f7','#e9d5ff','#581c87','#d8b4fe']] },
+  'Calm Night':   { badge:'🌙', stickers:['🌙','✨','🦉','🌌'], words:['starry night','serene','moonbeam'], bg:'linear-gradient(160deg,#090d1e,#1e1b4b,#172554)', colors:[['#0b1026','#60a5fa','#1e1b4b','#bae6fd','#312e81']] }
+};
 
-  var library = {};
-
+var FULL_PALETTE_LIBRARY = {};
+(function buildPalettes() {
   var keys = Object.keys(EMOTION_SEEDS);
-
   var variants = ['Pastel Mist', 'Vibrant Pop', 'Soft Sunset', 'Ocean Breeze', 'Forest Canopy', 'Golden Hour'];
-
   var extraAccents = ['#0ea5e9', '#ec4899', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
 
-
-
   keys.forEach(function(emKey, kIdx) {
-
     var seed = EMOTION_SEEDS[emKey];
-
     var list = [];
-
     for (var v = 0; v < variants.length; v++) {
-
       var baseCol = seed.colors[(kIdx + v) % seed.colors.length];
-
       var paper = baseCol[0];
-
       var acc = v < seed.colors.length ? baseCol[1] : extraAccents[(kIdx + v) % extraAccents.length];
-
       var hl = baseCol[2];
-
       var tc = baseCol[3];
-
       var line = baseCol[4];
-
       var ink = pickReadableInk(paper, null);
-
       if (contrastRatio(paper, tc) < 3.0) tc = ink;
-
       var btnBg = hl;
-
       var btnFg = pickReadableInk(btnBg, '#18181b');
-
       var selBg = acc;
-
       var selFg = pickReadableInk(selBg, '#ffffff');
-
       var shd = relLuminance(paper) > 0.36 ? 'rgba(15, 23, 42, 0.16)' : 'rgba(0, 0, 0, 0.38)';
 
-
-
       list.push({
-
         id: emKey.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-' + v,
-
         emotion: emKey,
-
         styleName: emKey + ' · ' + variants[v],
-
         paper: paper,
-
         ink: ink,
-
         acc: acc,
-
         hl: hl,
-
         tc: tc,
-
         line: line,
-
         btnBg: btnBg,
-
         btnFg: btnFg,
-
         bdr: ink,
-
         shd: shd,
-
         selBg: selBg,
-
         selFg: selFg,
-
         deskBg: seed.bg,
-
         badge: seed.badge,
-
         stickers: seed.stickers.slice(),
-
         scribble: seed.words[(kIdx + v) % seed.words.length]
-
       });
-
     }
-
-    library[emKey] = list;
-
+    FULL_PALETTE_LIBRARY[emKey] = list;
   });
-
-
-
-  function getUsed(){ try { return JSON.parse(gs(K.usedPal) || '{}'); } catch(e) { return {}; } }
-
-  function recordUsed(emKey, palId) {
-
-    var map = getUsed();
-
-    var arr = Array.isArray(map[emKey]) ? map[emKey] : [];
-
-    arr = arr.filter(function(id){ return id !== palId; });
-
-    arr.push(palId);
-
-    map[emKey] = arr.slice(-6);
-
-    ss(K.usedPal, JSON.stringify(map));
-
-  }
-
-
-
-  function selectPalette(emotionName, seedId, rotate) {
-
-    var emKey = library[emotionName] ? emotionName : 'Happy';
-
-    var pool = library[emKey];
-
-    var recent = getUsed()[emKey] || [];
-
-    var fresh = pool.filter(function(p){ return recent.indexOf(p.id) === -1; });
-
-    if (!fresh.length) fresh = pool;
-
-    var idx = rotate ? Math.floor(Math.random() * fresh.length) : Math.abs((Number(seedId) || 1) * 2654435761) % fresh.length;
-
-    var chosen = Object.assign({}, fresh[idx]);
-
-    chosen.scribble = EMOTION_SEEDS[emKey].words[(Math.abs(Number(seedId) || 0) + idx) % EMOTION_SEEDS[emKey].words.length];
-
-    recordUsed(emKey, chosen.id);
-
-    return chosen;
-
-  }
-
-
-
-  function styleAttr(P) {
-
-    return ' style="' +
-
-      '--paper:' + esc(P.paper) + ';' +
-
-      '--ink:' + esc(P.ink) + ';' +
-
-      '--acc:' + esc(P.acc) + ';' +
-
-      '--hl:' + esc(P.hl) + ';' +
-
-      '--tc:' + esc(P.tc) + ';' +
-
-      '--line:' + esc(P.line) + ';' +
-
-      '--btn-bg:' + esc(P.btnBg) + ';' +
-
-      '--btn-fg:' + esc(P.btnFg) + ';' +
-
-      '--bdr:' + esc(P.bdr) + ';' +
-
-      '--shd:' + esc(P.shd) + ';' +
-
-      '--sel-bg:' + esc(P.selBg) + ';' +
-
-      '--sel-fg:' + esc(P.selFg) + '"';
-
-  }
-
-
-
-  return { library: library, selectPalette: selectPalette, styleAttr: styleAttr };
-
 })();
 
+function getUsedPalettes(){ try { return JSON.parse(gs(K.usedPal) || '{}'); } catch(e) { return {}; } }
+function recordUsedPalette(emKey, palId) {
+  var map = getUsedPalettes();
+  var arr = Array.isArray(map[emKey]) ? map[emKey] : [];
+  arr = arr.filter(function(id){ return id !== palId; });
+  arr.push(palId);
+  map[emKey] = arr.slice(-6);
+  ss(K.usedPal, JSON.stringify(map));
+}
 
+function selectPaletteForEmotion(emotionName, seedId, rotate) {
+  var emKey = FULL_PALETTE_LIBRARY[emotionName] ? emotionName : 'Happy';
+  var pool = FULL_PALETTE_LIBRARY[emKey];
+  var recent = getUsedPalettes()[emKey] || [];
+  var fresh = pool.filter(function(p){ return recent.indexOf(p.id) === -1; });
+  if (!fresh.length) fresh = pool;
+  var idx = rotate ? Math.floor(Math.random() * fresh.length) : Math.abs((Number(seedId) || 1) * 2654435761) % fresh.length;
+  var chosen = Object.assign({}, fresh[idx]);
+  chosen.scribble = EMOTION_SEEDS[emKey].words[(Math.abs(Number(seedId) || 0) + idx) % EMOTION_SEEDS[emKey].words.length];
+  recordUsedPalette(emKey, chosen.id);
+  return chosen;
+}
+
+/* Purely color CSS variables — font variables are intentionally excluded so the pen never changes */
+function paletteStyleAttr(P) {
+  return ' style="' +
+    '--paper:' + esc(P.paper) + ';' +
+    '--ink:' + esc(P.ink) + ';' +
+    '--acc:' + esc(P.acc) + ';' +
+    '--hl:' + esc(P.hl) + ';' +
+    '--tc:' + esc(P.tc) + ';' +
+    '--line:' + esc(P.line) + ';' +
+    '--btn-bg:' + esc(P.btnBg) + ';' +
+    '--btn-fg:' + esc(P.btnFg) + ';' +
+    '--bdr:' + esc(P.bdr) + ';' +
+    '--shd:' + esc(P.shd) + ';' +
+    '--sel-bg:' + esc(P.selBg) + ';' +
+    '--sel-fg:' + esc(P.selFg) + '"';
+}
 
 /* ==========================================================================
-
-   4. BACKGROUND GENERATOR & MULTI-LAYOUT DECORATION ENGINE
-
+   3. EMOJI PICKER
    ========================================================================== */
-
-var BackgroundGenerator = (function() {
-
-  var LAYOUT_TEMPLATES = {
-
-    corner: [
-
-      { x: 6, y: 8, s: 38, r: -14 }, { x: 13, y: 14, s: 26, r: 10 }, { x: 8, y: 22, s: 24, r: -8 },
-
-      { x: 94, y: 8, s: 38, r: 14 }, { x: 87, y: 14, s: 26, r: -10 }, { x: 92, y: 22, s: 24, r: 8 },
-
-      { x: 6, y: 86, s: 38, r: 12 }, { x: 13, y: 80, s: 26, r: -12 }, { x: 8, y: 72, s: 24, r: 6 },
-
-      { x: 94, y: 86, s: 38, r: -12 }, { x: 87, y: 80, s: 26, r: 12 }, { x: 92, y: 72, s: 24, r: -6 }
-
-    ],
-
-    edge: [
-
-      { x: 16, y: 5, s: 30, r: -8 }, { x: 38, y: 4, s: 26, r: 6 }, { x: 62, y: 4, s: 26, r: -6 }, { x: 84, y: 5, s: 30, r: 8 },
-
-      { x: 4, y: 26, s: 32, r: -12 }, { x: 4, y: 50, s: 34, r: 8 }, { x: 4, y: 74, s: 32, r: -10 },
-
-      { x: 96, y: 26, s: 32, r: 12 }, { x: 96, y: 50, s: 34, r: -8 }, { x: 96, y: 74, s: 32, r: 10 },
-
-      { x: 22, y: 90, s: 28, r: 10 }, { x: 78, y: 90, s: 28, r: -10 }
-
-    ],
-
-    floating: [
-
-      { x: 7, y: 12, s: 34, r: -15 }, { x: 24, y: 6, s: 24, r: 12 }, { x: 76, y: 6, s: 26, r: -10 }, { x: 92, y: 13, s: 34, r: 16 },
-
-      { x: 5, y: 38, s: 28, r: 9 }, { x: 9, y: 64, s: 32, r: -11 }, { x: 6, y: 85, s: 30, r: 14 },
-
-      { x: 95, y: 36, s: 30, r: -9 }, { x: 91, y: 62, s: 32, r: 11 }, { x: 94, y: 84, s: 28, r: -14 },
-
-      { x: 30, y: 89, s: 24, r: -7 }, { x: 70, y: 89, s: 24, r: 7 }
-
-    ],
-
-    circular: (function(){
-
-      var pts = [];
-
-      for (var i = 0; i < 14; i++) {
-
-        var ang = (i / 14) * Math.PI * 2;
-
-        var x = Math.round(50 + Math.cos(ang) * 45.5);
-
-        var y = Math.round(48 + Math.sin(ang) * 42.5);
-
-        pts.push({ x: x, y: y, s: (i % 2 === 0 ? 34 : 26), r: Math.round(Math.sin(ang) * 16) });
-
-      }
-
-      return pts;
-
-    })(),
-
-    symmetric: [
-
-      { x: 6, y: 10, s: 36, r: -12 }, { x: 94, y: 10, s: 36, r: 12 },
-
-      { x: 5, y: 35, s: 30, r: 8 },   { x: 95, y: 35, s: 30, r: -8 },
-
-      { x: 5, y: 62, s: 30, r: -8 },  { x: 95, y: 62, s: 30, r: 8 },
-
-      { x: 6, y: 86, s: 36, r: 12 },  { x: 94, y: 86, s: 36, r: -12 },
-
-      { x: 26, y: 5, s: 25, r: -6 },  { x: 74, y: 5, s: 25, r: 6 },
-
-      { x: 26, y: 90, s: 25, r: 6 },  { x: 74, y: 90, s: 25, r: -6 }
-
-    ],
-
-    minimal: [
-
-      { x: 7, y: 10, s: 38, r: -10 },
-
-      { x: 93, y: 10, s: 38, r: 10 },
-
-      { x: 5, y: 50, s: 32, r: 6 },
-
-      { x: 95, y: 50, s: 32, r: -6 },
-
-      { x: 7, y: 86, s: 38, r: 10 },
-
-      { x: 93, y: 86, s: 38, r: -10 }
-
-    ]
-
-  };
-
-
-
-  var layoutNames = Object.keys(LAYOUT_TEMPLATES);
-
-  var emotionLayoutCache = {};
-
-  var curSig = undefined;
-
-
-
-  function getLayoutForEmotion(emotionKey) {
-
-    if (!emotionLayoutCache[emotionKey]) {
-
-      emotionLayoutCache[emotionKey] = layoutNames[Math.floor(Math.random() * layoutNames.length)];
-
-    }
-
-    return emotionLayoutCache[emotionKey];
-
-  }
-
-
-
-  function buildDecoHTML(stickers, layoutName) {
-
-    if (!stickers || !stickers.length) return '';
-
-    var coords = LAYOUT_TEMPLATES[layoutName] || LAYOUT_TEMPLATES.corner;
-
-    var html = '';
-
-    for (var i = 0; i < coords.length; i++) {
-
-      var pt = coords[i];
-
-      var icon = stickers[i % stickers.length];
-
-      var dur = (4.2 + (i % 4) * 0.65).toFixed(2) + 's';
-
-      var del = (-0.55 * i).toFixed(2) + 's';
-
-      var op = (0.78 + (i % 3) * 0.07).toFixed(2);
-
-      html += '<span class="deco-item" style="left:' + pt.x + '%;top:' + pt.y + '%;font-size:' + pt.s + 'px;--rot:' + pt.r + 'deg;--dur:' + dur + ';--del:' + del + ';opacity:' + op + '">' + esc(icon) + '</span>';
-
-    }
-
-    return html;
-
-  }
-
-
-
-  function render(cssBg, emotionKey, stickers, forceRefresh) {
-
-    var layoutName = emotionKey ? getLayoutForEmotion(emotionKey) : 'minimal';
-
-    var sig = cssBg + '|' + (emotionKey || '') + '|' + layoutName + '|' + (stickers || []).join(',');
-
-    if (!forceRefresh && sig === curSig) return;
-
-
-
-    var bgEl = $('#bg');
-
-    var decoEl = $('#deco-stage');
-
-    var decoMarkup = buildDecoHTML(stickers, layoutName);
-
-
-
-    function paint() {
-
-      bgEl.style.background = cssBg;
-
-      decoEl.innerHTML = decoMarkup;
-
-    }
-
-
-
-    if (curSig === undefined) {
-
-      paint();
-
-      curSig = sig;
-
-      return;
-
-    }
-
-
-
-    curSig = sig;
-
-    bgEl.style.opacity = '0.2';
-
-    decoEl.style.opacity = '0';
-
-    setTimeout(function() {
-
-      if (curSig === sig) {
-
-        paint();
-
-        bgEl.style.opacity = '1';
-
-        decoEl.style.opacity = '1';
-
-      }
-
-    }, 200);
-
-  }
-
-
-
-  function resetSignature() { curSig = undefined; }
-
-
-
-  return { render: render, resetSignature: resetSignature };
-
-})();
-
-
-
-/* ==========================================================================
-
-   5. EMOJI PICKER (Semantic Classification, Adult/Sensitive Category & Search)
-
-   ========================================================================== */
-
 var EP_STORAGE = 'win11_emoji_recents_v1';
-
 var EP_CATEGORIES = [
-
   { id: 'recent', icon: '🕒', label: 'Recently Used' },
-
   { id: 'smileys-emotion', icon: '😀', label: 'Smileys & Emotion' },
-
   { id: 'people-body', icon: '👋', label: 'People & Body' },
-
   { id: 'animals-nature', icon: '🐶', label: 'Animals & Nature' },
-
   { id: 'food-drink', icon: '🍕', label: 'Food & Drink' },
-
   { id: 'activities', icon: '⚽', label: 'Activities' },
-
   { id: 'travel-places', icon: '✈️', label: 'Travel & Places' },
-
   { id: 'objects', icon: '💡', label: 'Objects' },
-
   { id: 'symbols', icon: '❤️', label: 'Symbols' },
-
-  { id: 'sensitive', icon: '🔞', label: 'Adult & Sensitive' },
-
   { id: 'flags', icon: '🚩', label: 'Flags' }
-
 ];
-
-
-
+var EMOTION_RULES = [
+  { emotion: 'Broken Heart', keys: ['broken heart', 'heartbreak', '💔'] },
+  { emotion: 'Heartbroken',  keys: ['wilted', 'crushed', '🥀'] },
+  { emotion: 'Celebration',  keys: ['partying', 'confetti', 'tada', 'celebrat', 'firework', '🥳', '🎉', '🎊'] },
+  { emotion: 'Party',        keys: ['birthday', 'balloon', 'champagne', '🎂', '🎈'] },
+  { emotion: 'Love',         keys: ['heart', 'romance', 'cupid', 'adore', '❤️', '💖', '💘', '💝', '💕', '💞'] },
+  { emotion: 'Loved',        keys: ['smiling face with hearts', '🥰'] },
+  { emotion: 'Romantic',     keys: ['heart-eyes', '😍'] },
+  { emotion: 'Affection',    keys: ['kiss', 'affection', '😘', '😗', '😙', '😚'] },
+  { emotion: 'Laughing',     keys: ['rolling on the floor laughing', '🤣'] },
+  { emotion: 'Funny',        keys: ['tears of joy', 'laugh', 'haha', 'lol', 'funny', 'clown', 'zany', '😂', '😹', '🤪'] },
+  { emotion: 'Mischievous',  keys: ['imp', 'smiling face with horns', '😈', '👿'] },
+  { emotion: 'Furious',      keys: ['symbols on mouth', 'furious', '🤬'] },
+  { emotion: 'Angry',        keys: ['angry', 'rage', 'mad', 'fury', 'annoyed', 'pouting', '😡', '😠', '💢'] },
+  { emotion: 'Determined',   keys: ['steam from nose', 'triumph', 'determined', '😤'] },
+  { emotion: 'Motivation',   keys: ['hundred points', 'muscle', 'flex', 'trophy', 'medal', '💯', '💪', '🏆', '🥇'] },
+  { emotion: 'Mind Blown',   keys: ['exploding head', 'mind blown', '🤯'] },
+  { emotion: 'Amazed',       keys: ['star-struck', 'excited', '🤩'] },
+  { emotion: 'Cool',         keys: ['sunglasses', 'cool', '😎'] },
+  { emotion: 'Calm Night',   keys: ['new moon face', 'full moon', 'crescent moon', 'night', '🌙', '🌚', '🌛', '🌜'] },
+  { emotion: 'Sleepy',       keys: ['sleeping', 'sleepy', 'yawn', 'zzz', 'snore', '😴', '🥱', '😪'] },
+  { emotion: 'Relaxed',      keys: ['drooling', 'relaxed', '🤤'] },
+  { emotion: 'Peaceful',     keys: ['relieved', 'peace', 'calm', 'zen', 'meditat', '😌', '🧘', '🕊️'] },
+  { emotion: 'Blessed',      keys: ['halo', 'blessed', '😇'] },
+  { emotion: 'Lonely',       keys: ['pensive', 'lonely', '😔'] },
+  { emotion: 'Disappointed', keys: ['disappointed', 'sad but relieved', '😞', '😥'] },
+  { emotion: 'Sad',          keys: ['crying', 'loudly crying', 'sad', 'cry', 'sob', 'frown', 'worried', 'pleading', '😢', '😭', '☹️', '🙁', '🥺', '😿'] },
+  { emotion: 'Shock',        keys: ['screaming', 'astonished', 'shock', '😱', '😲'] },
+  { emotion: 'Fear',         keys: ['fearful', 'fear', 'scared', '😨'] },
+  { emotion: 'Nervous',      keys: ['anxious', 'sweat', 'nervous', '😰', '😅'] },
+  { emotion: 'Embarrassed',  keys: ['flushed', 'embarrassed', '😳'] },
+  { emotion: 'Curious',      keys: ['monocle', 'curious', '🧐'] },
+  { emotion: 'Thinking',     keys: ['thinking', 'think', 'wonder', '🤔'] },
+  { emotion: 'Confused',     keys: ['crossed-out eyes', 'spiral', 'confused', 'dizzy', '😵', '😵‍💫', '😕', '🙃'] },
+  { emotion: 'Sick',         keys: ['thermometer', 'nausea', 'vomit', 'sneeze', 'sick', 'ill', 'fever', '🤒', '🤢', '🤮', '🤧', '😷'] },
+  { emotion: 'Injured',      keys: ['bandage', 'injured', 'hurt', '🤕'] },
+  { emotion: 'Disgusted',    keys: ['disgusted', 'yuck', '🤢'] },
+  { emotion: 'Cold',         keys: ['cold face', 'freezing', 'cold', '🥶', '❄️'] },
+  { emotion: 'Hot',          keys: ['hot face', 'overheated', '🥵', '🔥'] },
+  { emotion: 'Spooky',       keys: ['ghost', 'skull', 'spooky', '👻', '💀'] },
+  { emotion: 'Hope',         keys: ['rainbow', 'sunrise', 'hope', '🌈', '🌅'] },
+  { emotion: 'Dreamy',       keys: ['star', 'sparkle', 'dreamy', '⭐', '🌟', '✨'] },
+  { emotion: 'Joyful',       keys: ['beaming', 'joyful', '😁'] },
+  { emotion: 'Cheerful',     keys: ['grinning face with smiling eyes', 'cheerful', '😄'] },
+  { emotion: 'Happy',        keys: ['smiling face with smiling eyes', 'grinning', 'happy', 'smile', '😊', '😀', '😃', '🙂'] }
+];
+var CAT_DEFAULT_EMOTION = { 'smileys-emotion':'Happy','people-body':'Happy','animals-nature':'Peaceful','food-drink':'Relaxed','activities':'Celebration','travel-places':'Hope','objects':'Thinking','symbols':'Love','flags':'Motivation' };
 var FALLBACK_EMOJIS = [
-
-  {e:'😊',n:'smiling face with smiling eyes',c:'smileys-emotion',k:['happy','smile','cheerful','joy']},
-
-  {e:'😀',n:'grinning face',c:'smileys-emotion',k:['happy','smile','cheerful']},
-
-  {e:'😃',n:'grinning face with big eyes',c:'smileys-emotion',k:['happy','joy','smile']},
-
-  {e:'😄',n:'grinning face with smiling eyes',c:'smileys-emotion',k:['cheerful','happy','laugh']},
-
+  {e:'😊',n:'smiling face with smiling eyes',c:'smileys-emotion',k:['happy','blush']},
+  {e:'😄',n:'grinning face with smiling eyes',c:'smileys-emotion',k:['cheerful','happy','joy']},
   {e:'😁',n:'beaming face with smiling eyes',c:'smileys-emotion',k:['joyful','happy','grin']},
-
-  {e:'🙂',n:'slightly smiling face',c:'smileys-emotion',k:['happy','gentle','smile']},
-
-  {e:'😺',n:'grinning cat',c:'animals-nature',k:['happy','cat','smile']},
-
-  {e:'😂',n:'face with tears of joy',c:'smileys-emotion',k:['funny','laugh','lol']},
-
   {e:'🤣',n:'rolling on the floor laughing',c:'smileys-emotion',k:['funny','laughing','rofl']},
-
-  {e:'😹',n:'cat with tears of joy',c:'animals-nature',k:['funny','laugh','cat']},
-
-  {e:'😆',n:'grinning squinting face',c:'smileys-emotion',k:['laugh','haha','funny']},
-
-  {e:'🥰',n:'smiling face with hearts',c:'smileys-emotion',k:['loved','love','affection']},
-
+  {e:'😂',n:'face with tears of joy',c:'smileys-emotion',k:['funny','laugh','lol']},
+  {e:'🥰',n:'smiling face with hearts',c:'smileys-emotion',k:['loved','love','adore']},
   {e:'😍',n:'smiling face with heart-eyes',c:'smileys-emotion',k:['romantic','love','crush']},
-
   {e:'😘',n:'face blowing a kiss',c:'smileys-emotion',k:['affection','love','kiss']},
-
-  {e:'😗',n:'kissing face',c:'smileys-emotion',k:['affection','kiss','love']},
-
-  {e:'❤️',n:'red heart',c:'symbols',k:['love','heart','romance','care','affection']},
-
-  {e:'💖',n:'sparkling heart',c:'symbols',k:['love','heart','sparkle']},
-
-  {e:'💕',n:'two hearts',c:'symbols',k:['love','hearts','affection']},
-
-  {e:'💞',n:'revolving hearts',c:'symbols',k:['love','hearts','care']},
-
-  {e:'💝',n:'heart with ribbon',c:'symbols',k:['love','gift','affection']},
-
-  {e:'🌹',n:'rose',c:'animals-nature',k:['love','rose','romance','flower']},
-
-  {e:'💌',n:'love letter',c:'symbols',k:['love','letter','romance']},
-
+  {e:'😎',n:'smiling face with sunglasses',c:'smileys-emotion',k:['cool','chill']},
+  {e:'🤩',n:'star-struck',c:'smileys-emotion',k:['amazed','excited','wow']},
+  {e:'😌',n:'relieved face',c:'smileys-emotion',k:['peaceful','calm']},
+  {e:'😇',n:'smiling face with halo',c:'smileys-emotion',k:['blessed','angel']},
+  {e:'😴',n:'sleeping face',c:'smileys-emotion',k:['sleepy','tired','zzz']},
   {e:'😢',n:'crying face',c:'smileys-emotion',k:['sad','cry','tear']},
-
   {e:'😭',n:'loudly crying face',c:'smileys-emotion',k:['heartbroken','sad','sob']},
-
-  {e:'😞',n:'disappointed face',c:'smileys-emotion',k:['disappointed','sad']},
-
-  {e:'😔',n:'pensive face',c:'smileys-emotion',k:['lonely','sad']},
-
-  {e:'😟',n:'worried face',c:'smileys-emotion',k:['sad','worried']},
-
-  {e:'☹️',n:'frowning face',c:'smileys-emotion',k:['sad','frown']},
-
-  {e:'😿',n:'crying cat',c:'animals-nature',k:['sad','cat','cry']},
-
-  {e:'💧',n:'droplet',c:'travel-places',k:['sad','water','droplet','rain']},
-
-  {e:'😠',n:'angry face',c:'smileys-emotion',k:['angry','mad','annoyed']},
-
   {e:'😡',n:'enraged face',c:'smileys-emotion',k:['angry','mad','rage']},
-
-  {e:'🤬',n:'face with symbols on mouth',c:'smileys-emotion',k:['furious','angry','mad']},
-
-  {e:'😤',n:'face with steam from nose',c:'smileys-emotion',k:['determined','triumph']},
-
-  {e:'👿',n:'angry face with horns',c:'smileys-emotion',k:['mischievous','angry','imp']},
-
-  {e:'💢',n:'anger symbol',c:'symbols',k:['angry','mad','anger']},
-
-  {e:'😨',n:'fearful face',c:'smileys-emotion',k:['fear','scared']},
-
-  {e:'😰',n:'anxious face with sweat',c:'smileys-emotion',k:['nervous','anxious','fear']},
-
-  {e:'😱',n:'face screaming in fear',c:'smileys-emotion',k:['shock','fear','scream']},
-
-  {e:'😥',n:'sad but relieved face',c:'smileys-emotion',k:['disappointed','nervous']},
-
-  {e:'😖',n:'confounded face',c:'smileys-emotion',k:['nervous','stressed']},
-
-  {e:'😴',n:'sleeping face',c:'smileys-emotion',k:['sleepy','sleep','zzz']},
-
-  {e:'🛌',n:'person in bed',c:'people-body',k:['sleepy','sleep','rest']},
-
-  {e:'🌙',n:'crescent moon',c:'travel-places',k:['sleepy','moon','night']},
-
-  {e:'😌',n:'relieved face',c:'smileys-emotion',k:['peaceful','calm','relieved']},
-
-  {e:'💤',n:'zzz',c:'smileys-emotion',k:['sleepy','sleep','zzz']},
-
-  {e:'🤔',n:'thinking face',c:'smileys-emotion',k:['thinking','think','hmm']},
-
-  {e:'🧐',n:'face with monocle',c:'smileys-emotion',k:['curious','thinking']},
-
-  {e:'💭',n:'thought balloon',c:'symbols',k:['thinking','thought','idea']},
-
-  {e:'📚',n:'books',c:'objects',k:['thinking','books','study','read']},
-
-  {e:'💡',n:'light bulb',c:'objects',k:['thinking','idea','bulb']},
-
+  {e:'🤔',n:'thinking face',c:'smileys-emotion',k:['thinking','wonder']},
   {e:'🥳',n:'partying face',c:'smileys-emotion',k:['celebration','party']},
-
-  {e:'🎉',n:'party popper',c:'activities',k:['celebration','party','confetti']},
-
-  {e:'🎊',n:'confetti ball',c:'activities',k:['celebration','confetti']},
-
-  {e:'🎈',n:'balloon',c:'activities',k:['party','celebration','balloon']},
-
-  {e:'🎁',n:'wrapped gift',c:'activities',k:['celebration','gift']},
-
-  {e:'🍰',n:'shortcake',c:'food-drink',k:['celebration','cake']},
-
-  {e:'🎂',n:'birthday cake',c:'food-drink',k:['celebration','birthday','cake']},
-
-  {e:'😎',n:'smiling face with sunglasses',c:'smileys-emotion',k:['cool','confident']},
-
-  {e:'😏',n:'smirking face',c:'smileys-emotion',k:['cool','mischievous','smirk']},
-
-  {e:'🕶️',n:'sunglasses',c:'objects',k:['cool','sunglasses']},
-
-  {e:'✨',n:'sparkles',c:'activities',k:['cool','sparkles','dreamy']},
-
-  {e:'🤢',n:'nauseated face',c:'smileys-emotion',k:['disgusted','sick']},
-
-  {e:'🤮',n:'face vomiting',c:'smileys-emotion',k:['sick','ill']},
-
-  {e:'🤒',n:'face with thermometer',c:'smileys-emotion',k:['sick','fever']},
-
-  {e:'🤕',n:'face with head-bandage',c:'smileys-emotion',k:['injured','hurt','sick']},
-
-  {e:'💊',n:'pill',c:'objects',k:['sick','medicine']},
-
-  {e:'😲',n:'astonished face',c:'smileys-emotion',k:['shock','surprised']},
-
-  {e:'😮',n:'face with open mouth',c:'smileys-emotion',k:['shock','surprised']},
-
-  {e:'😯',n:'hushed face',c:'smileys-emotion',k:['shock','surprised']},
-
-  {e:'🤯',n:'exploding head',c:'smileys-emotion',k:['mind blown','shock']},
-
-  {e:'😇',n:'smiling face with halo',c:'smileys-emotion',k:['peaceful','blessed','angel']},
-
-  {e:'🕊️',n:'dove',c:'animals-nature',k:['peaceful','dove','calm']},
-
-  {e:'🌿',n:'herb',c:'animals-nature',k:['peaceful','leaf','nature']},
-
-  {e:'🍃',n:'leaf fluttering in wind',c:'animals-nature',k:['peaceful','leaves','wind']},
-
-  {e:'🌸',n:'cherry blossom',c:'animals-nature',k:['peaceful','blossom','flower']},
-
-  {e:'💪',n:'flexed biceps',c:'people-body',k:['motivation','strong','muscle']},
-
-  {e:'🚀',n:'rocket',c:'travel-places',k:['motivation','rocket','launch']},
-
-  {e:'⭐',n:'star',c:'travel-places',k:['dreamy','star','motivation']},
-
-  {e:'🏆',n:'trophy',c:'activities',k:['motivation','trophy','win']},
-
-  {e:'🎯',n:'bullseye',c:'activities',k:['motivation','target','goal']},
-
-  {e:'😈',n:'smiling face with horns',c:'smileys-emotion',k:['mischievous','cheeky']},
-
-  {e:'😼',n:'cat with wry smile',c:'animals-nature',k:['mischievous','cat']},
-
-  {e:'👻',n:'ghost',c:'smileys-emotion',k:['spooky','ghost','boo']},
-
-  {e:'🎃',n:'jack-o-lantern',c:'activities',k:['spooky','pumpkin','halloween']},
-
-  {e:'🕸️',n:'spider web',c:'travel-places',k:['spooky','web','spider']},
-
-  {e:'🕷️',n:'spider',c:'animals-nature',k:['spooky','spider']},
-
-  {e:'🔞',n:'no one under eighteen',c:'symbols',k:['18+','adult','restricted','sensitive','mature']},
-
-  {e:'🚭',n:'no smoking',c:'symbols',k:['smoking','prohibited','restricted','safety']},
-
-  {e:'⚠️',n:'warning',c:'symbols',k:['warning','caution','alert','safety']},
-
-  {e:'☣️',n:'biohazard',c:'symbols',k:['biohazard','warning','restricted','safety']},
-
-  {e:'☢️',n:'radioactive',c:'symbols',k:['radioactive','warning','restricted','safety']},
-
-  {e:'🚷',n:'no pedestrians',c:'symbols',k:['restricted','prohibited','safety']},
-
-  {e:'🚳',n:'no bicycles',c:'symbols',k:['restricted','prohibited','safety']},
-
-  {e:'⛔',n:'no entry',c:'symbols',k:['no entry','restricted','warning','stop']},
-
-  {e:'🚫',n:'prohibited',c:'symbols',k:['prohibited','forbidden','restricted','warning']}
-
+  {e:'❤️',n:'red heart',c:'symbols',k:['love','heart']},
+  {e:'💔',n:'broken heart',c:'symbols',k:['broken heart','heartbroken']}
 ];
 
-
+function classifyEmoji(ch, name, keywords, cat) {
+  var hay = (ch + ' ' + name + ' ' + keywords.join(' ')).toLowerCase();
+  for (var i = 0; i < EMOTION_RULES.length; i++) {
+    var rule = EMOTION_RULES[i];
+    for (var j = 0; j < rule.keys.length; j++) {
+      if (hay.indexOf(rule.keys[j]) !== -1) return rule.emotion;
+    }
+  }
+  return CAT_DEFAULT_EMOTION[cat] || 'Happy';
+}
 
 var EmojiPicker = (function() {
-
   var emojis = [], emojiMap = new Map(), filtered = [], activeCat = 'smileys-emotion';
-
   var isOpen = false, focusedIdx = 0, renderedCount = 0, BATCH = 120, anchor = null;
-
   var recents = [];
-
   try { recents = JSON.parse(gs(EP_STORAGE) || '[]'); if (!Array.isArray(recents)) recents = []; } catch(e) { recents = []; }
 
-
-
   var panel = document.createElement('div');
-
   panel.className = 'w11-ep-panel';
-
-  var quickEm = ['Happy', 'Laughter', 'Love', 'Sad', 'Anger', 'Fear', 'Sleep', 'Thinking', 'Celebration', 'Cool', 'Sick', 'Surprise', 'Peaceful', 'Motivation', 'Mischievous', 'Spooky', 'Adult / Sensitive'];
-
+  var quickEm = ['Happy', 'Cheerful', 'Joyful', 'Funny', 'Loved', 'Romantic', 'Cool', 'Amazed', 'Peaceful', 'Sleepy', 'Sad', 'Heartbroken', 'Angry', 'Thinking', 'Celebration', 'Hope', 'Dreamy', 'Calm Night'];
   panel.innerHTML =
-
     '<div class="w11-ep-header">' +
-
-      '<div class="w11-ep-search-wrap"><span class="w11-ep-search-icon">🔍</span><input type="text" class="w11-ep-search" placeholder="Search emojis, emotions, aliases, or 18+…"><button type="button" class="w11-ep-clear">✕</button></div>' +
-
-      '<div class="w11-ep-chips">' + quickEm.map(function(em){
-
-        var isSens = em === 'Adult / Sensitive';
-
-        var queryTerm = em === 'Laughter' ? 'laugh' : em === 'Anger' ? 'angry' : em === 'Sleep' ? 'sleep' : em === 'Surprise' ? 'shock' : em.toLowerCase();
-
-        return '<button type="button" class="w11-ep-chip' + (isSens ? ' sensitive-chip' : '') + '" data-em="' + esc(queryTerm) + '">' + esc(em) + '</button>';
-
-      }).join('') + '</div>' +
-
+      '<div class="w11-ep-search-wrap"><span class="w11-ep-search-icon">🔍</span><input type="text" class="w11-ep-search" placeholder="Search emojis or emotions…"><button type="button" class="w11-ep-clear">✕</button></div>' +
+      '<div class="w11-ep-chips">' + quickEm.map(function(em){ return '<button type="button" class="w11-ep-chip" data-em="'+em.toLowerCase()+'">'+em+'</button>'; }).join('') + '</div>' +
     '</div>' +
-
     '<div class="w11-ep-tabs">' + EP_CATEGORIES.map(function(c){ return '<button type="button" class="w11-ep-tab" data-cat="'+c.id+'" title="'+c.label+'">'+c.icon+'</button>'; }).join('') + '</div>' +
-
     '<div class="w11-ep-body"><div class="w11-ep-cat-title">Smileys & Emotion</div><div class="w11-ep-grid"></div></div>' +
-
-    '<div class="w11-ep-footer">' +
-
-      '<div class="w11-ep-footer-top"><div class="w11-ep-preview"><span class="w11-ep-preview-icon">😊</span><span class="w11-ep-preview-name">smiling face</span></div><span class="w11-ep-emotion-pill">Happy</span></div>' +
-
-      '<div class="w11-ep-meta-sub">Category: Happiness · Tags: happy, smile</div>' +
-
-    '</div>';
-
+    '<div class="w11-ep-footer"><div class="w11-ep-preview"><span class="w11-ep-preview-icon">😊</span><span class="w11-ep-preview-name">smiling face</span></div><span class="w11-ep-emotion-pill">Happy</span></div>';
   document.body.appendChild(panel);
 
-
-
   var sInput = panel.querySelector('.w11-ep-search'), clearBtn = panel.querySelector('.w11-ep-clear'), tabsEl = panel.querySelector('.w11-ep-tabs');
-
   var bodyEl = panel.querySelector('.w11-ep-body'), titleEl = panel.querySelector('.w11-ep-cat-title'), gridEl = panel.querySelector('.w11-ep-grid');
-
-  var prevIcon = panel.querySelector('.w11-ep-preview-icon'), prevName = panel.querySelector('.w11-ep-preview-name'), emPill = panel.querySelector('.w11-ep-emotion-pill'), metaSub = panel.querySelector('.w11-ep-meta-sub');
-
-
+  var prevIcon = panel.querySelector('.w11-ep-preview-icon'), prevName = panel.querySelector('.w11-ep-preview-name'), emPill = panel.querySelector('.w11-ep-emotion-pill');
 
   function updateTabs(){ tabsEl.querySelectorAll('.w11-ep-tab').forEach(function(t){ t.classList.toggle('active', t.dataset.cat === activeCat); }); }
-
   function renderBatch() {
-
     if (renderedCount >= filtered.length) return;
-
     var end = Math.min(filtered.length, renderedCount + BATCH), frag = document.createDocumentFragment();
-
     for (var i = renderedCount; i < end; i++) {
-
       var item = filtered[i], b = document.createElement('button');
-
       b.type = 'button'; b.className = 'w11-ep-item'; b.dataset.idx = i; b.textContent = item.e;
-
-      b.title = item.n + ' (' + item.emotion + ')';
-
       frag.appendChild(b);
-
     }
-
     gridEl.appendChild(frag); renderedCount = end;
-
   }
-
   function setFocus(idx) {
-
     if (!filtered.length) return;
-
     while (idx >= renderedCount && renderedCount < filtered.length) renderBatch();
-
     var old = gridEl.querySelector('.w11-ep-item.focused'); if (old) old.classList.remove('focused');
-
     focusedIdx = idx;
-
     var nxt = gridEl.querySelector('.w11-ep-item[data-idx="'+idx+'"]'); if (nxt) nxt.classList.add('focused');
-
-    var it = filtered[idx];
-
-    if (it) {
-
-      prevIcon.textContent = it.e;
-
-      prevName.textContent = it.n;
-
-      emPill.textContent = it.emotion;
-
-      emPill.classList.toggle('sensitive', !!it.sensitive);
-
-      var secText = (it.secondaryEmotions && it.secondaryEmotions.length) ? ' · Also: ' + it.secondaryEmotions.join(', ') : '';
-
-      var kwText = (it.keywords && it.keywords.length) ? ' · ' + it.keywords.slice(0, 5).join(', ') : '';
-
-      metaSub.textContent = (it.semanticCategory || it.emotion) + secText + kwText;
-
-    }
-
+    var it = filtered[idx]; if (it) { prevIcon.textContent = it.e; prevName.textContent = it.n; emPill.textContent = it.emotion; }
   }
-
   function applyFilter() {
-
     var q = sInput.value.trim().toLowerCase();
-
     if (q) {
-
       titleEl.textContent = 'Search results';
-
-      filtered = emojis.filter(function(it){ return it.searchText.indexOf(q) !== -1; });
-
+      filtered = emojis.filter(function(it){ return it.searchStr.indexOf(q) !== -1; });
     } else if (activeCat === 'recent') {
-
       titleEl.textContent = 'Recently Used';
-
-      filtered = recents.map(function(ch){
-
-        if (emojiMap.has(ch)) return emojiMap.get(ch);
-
-        var meta = EmotionDetection.analyzeEmoji(ch, 'recent', [], 'smileys-emotion');
-
-        return { e: ch, n: meta.label, c: meta.category, semanticCategory: meta.semanticCategory, emotion: meta.primaryEmotion, secondaryEmotions: meta.secondaryEmotions, keywords: meta.keywords, sensitive: meta.sensitive, searchText: meta.searchText };
-
-      });
-
-    } else if (activeCat === 'sensitive') {
-
-      titleEl.textContent = 'Adult, Warning & Restricted';
-
-      filtered = emojis.filter(function(it){ return !!it.sensitive; });
-
+      filtered = recents.map(function(ch){ return emojiMap.get(ch) || { e: ch, n: 'recent', c: 'smileys-emotion', k: [], emotion: classifyEmoji(ch, '', [], 'smileys-emotion') }; });
     } else {
-
       var cObj = EP_CATEGORIES.find(function(c){ return c.id === activeCat; });
-
       titleEl.textContent = cObj ? cObj.label : 'Emojis';
-
-      filtered = emojis.filter(function(it){ return it.c === activeCat && !it.sensitive; });
-
+      filtered = emojis.filter(function(it){ return it.c === activeCat; });
     }
-
     gridEl.innerHTML = ''; renderedCount = 0; focusedIdx = 0; bodyEl.scrollTop = 0;
-
-    if (!filtered.length) { gridEl.innerHTML = '<div class="w11-ep-empty" style="grid-column:1/-1">No matching emojis found.</div>'; return; }
-
+    if (!filtered.length) { gridEl.innerHTML = '<div class="w11-ep-empty" style="grid-column:1/-1">No emojis found.</div>'; return; }
     renderBatch(); setFocus(0);
-
   }
-
   function commit(item) {
-
     recents = [item.e].concat(recents.filter(function(x){ return x !== item.e; })).slice(0, 24);
-
     ss(EP_STORAGE, JSON.stringify(recents));
-
     setSelectedMood(item.e, item.emotion);
-
     close();
-
   }
-
-
 
   sInput.addEventListener('input', function(){ clearBtn.style.display = sInput.value.trim() ? 'block' : 'none'; applyFilter(); });
-
   clearBtn.addEventListener('click', function(){ sInput.value = ''; clearBtn.style.display = 'none'; applyFilter(); sInput.focus(); });
-
   panel.querySelector('.w11-ep-chips').addEventListener('click', function(e){ var ch = e.target.closest('.w11-ep-chip'); if (!ch) return; sInput.value = ch.dataset.em; clearBtn.style.display = 'block'; applyFilter(); });
-
   tabsEl.addEventListener('click', function(e){ var tb = e.target.closest('.w11-ep-tab'); if (!tb) return; activeCat = tb.dataset.cat; sInput.value = ''; clearBtn.style.display = 'none'; updateTabs(); applyFilter(); });
-
   bodyEl.addEventListener('scroll', function(){ if (bodyEl.scrollTop + bodyEl.clientHeight >= bodyEl.scrollHeight - 80) renderBatch(); });
-
   gridEl.addEventListener('mouseover', function(e){ var b = e.target.closest('.w11-ep-item'); if (b) setFocus(Number(b.dataset.idx)); });
-
   gridEl.addEventListener('click', function(e){ var b = e.target.closest('.w11-ep-item'); if (!b) return; var it = filtered[Number(b.dataset.idx)]; if (it) commit(it); });
-
   document.addEventListener('mousedown', function(e){ if (isOpen && !panel.contains(e.target) && !(anchor && anchor.contains(e.target))) close(); });
 
-
-
-  function registerItem(ch, label, tags, cat) {
-
-    var meta = EmotionDetection.analyzeEmoji(ch, label, tags, cat);
-
-    var entry = {
-
-      e: meta.emoji,
-
-      n: meta.label,
-
-      c: meta.category,
-
-      semanticCategory: meta.semanticCategory,
-
-      emotion: meta.primaryEmotion,
-
-      secondaryEmotions: meta.secondaryEmotions,
-
-      aliases: meta.aliases,
-
-      keywords: meta.keywords,
-
-      sensitive: meta.sensitive,
-
-      searchText: meta.searchText
-
-    };
-
-    emojis.push(entry);
-
-    emojiMap.set(entry.e, entry);
-
-  }
-
-
-
   function open(el) {
-
     anchor = el;
-
     if (!sInput.value) activeCat = recents.length ? 'recent' : 'smileys-emotion';
-
     updateTabs(); applyFilter();
-
     panel.classList.add('open'); isOpen = true;
-
-    var r = el.getBoundingClientRect(), pw = panel.offsetWidth || 384, ph = panel.offsetHeight || 438;
-
+    var r = el.getBoundingClientRect(), pw = panel.offsetWidth || 376, ph = panel.offsetHeight || 430;
     panel.style.left = Math.max(12, Math.min(window.innerWidth - pw - 12, r.right - pw)) + 'px';
-
     panel.style.top = (r.bottom + ph > window.innerHeight - 12 ? Math.max(12, r.top - ph - 8) : r.bottom + 8) + 'px';
-
   }
-
   function close() { panel.classList.remove('open'); isOpen = false; }
-
-  function getEmotion(ch) {
-
-    if (emojiMap.has(ch)) return emojiMap.get(ch).emotion;
-
-    return EmotionDetection.analyzeEmoji(ch, '', [], 'smileys-emotion').primaryEmotion;
-
-  }
-
-
+  function getEmotion(ch) { return emojiMap.has(ch) ? emojiMap.get(ch).emotion : classifyEmoji(ch, '', [], 'smileys-emotion'); }
 
   (async function loadEmojis() {
-
     var groupMap = ['smileys-emotion','people-body','people-body','animals-nature','food-drink','travel-places','activities','objects','symbols','flags'];
-
     var raw = null;
-
     try { var res = await fetch('https://cdn.jsdelivr.net/npm/emojibase-data@15.3.2/en/compact.json'); if (res.ok) raw = await res.json(); } catch(e) {}
-
     if (Array.isArray(raw) && raw.length > 500) {
-
       raw.forEach(function(item){
-
         if (item.group === undefined || item.group === 2) return;
-
-        var cat = groupMap[item.group] || 'symbols';
-
-        var tags = Array.isArray(item.tags) ? item.tags : [];
-
-        registerItem(item.unicode, item.label || '', tags, cat);
-
+        var cat = groupMap[item.group] || 'symbols', tags = Array.isArray(item.tags) ? item.tags : [];
+        var em = classifyEmoji(item.unicode, item.label || '', tags, cat);
+        var entry = { e: item.unicode, n: item.label || '', c: cat, k: tags, emotion: em, searchStr: (item.unicode + ' ' + (item.label||'') + ' ' + tags.join(' ') + ' ' + em).toLowerCase() };
+        emojis.push(entry); emojiMap.set(entry.e, entry);
       });
-
     } else {
-
-      FALLBACK_EMOJIS.forEach(function(item){
-
-        registerItem(item.e, item.n, item.k, item.c);
-
+      emojis = FALLBACK_EMOJIS.map(function(item){
+        var em = classifyEmoji(item.e, item.n, item.k, item.c);
+        var entry = Object.assign({}, item, { emotion: em, searchStr: (item.e + ' ' + item.n + ' ' + item.k.join(' ') + ' ' + em).toLowerCase() });
+        emojiMap.set(entry.e, entry); return entry;
       });
-
     }
-
-    /* Ensure every explicit semantic override is present & up to date */
-
-    Object.keys(EmotionDetection.SEMANTIC_OVERRIDES).forEach(function(ch) {
-
-      if (!emojiMap.has(ch)) {
-
-        var ov = EmotionDetection.SEMANTIC_OVERRIDES[ch];
-
-        registerItem(ch, ov.aliases[0] || ch, ov.keywords, 'symbols');
-
-      }
-
-    });
-
     if (isOpen) applyFilter();
-
   })();
 
-
-
   return { open: open, close: close, toggle: function(el){ isOpen ? close() : open(el); }, getEmotion: getEmotion };
-
 })();
-
-
 
 function setSelectedMood(emojiChar, emotionLabel) {
-
   var em = emotionLabel || EmojiPicker.getEmotion(emojiChar);
-
   $('#fm').value = emojiChar;
-
   $('#fm-icon').textContent = emojiChar;
-
-  var badgeEl = $('#fm-badge');
-
-  badgeEl.textContent = em;
-
-  badgeEl.classList.toggle('sensitive', EmotionDetection.isSensitiveEmotion(em));
-
+  $('#fm-badge').textContent = em;
 }
-
 $('#fm-btn').addEventListener('click', function(){ EmojiPicker.toggle(this); });
 
-
-
 /* ==========================================================================
-
-   6. PAGE LAYOUT ENGINE (Dynamic Font-Aware Pagination)
-
+   4. SMOOTH 60 FPS PAGE FLIP ENGINE & PROPER Z-INDEX LAYERING
    ========================================================================== */
-
-var PageLayoutEngine = (function() {
-
-  var cache = {};
-
-  var mzEl = null;
-
-
-
-  function invalidateAll() { cache = {}; }
-
-  function invalidateEntry(id) { delete cache[id]; }
-
-
-
-  function buildCacheKey(e) {
-
-    var spec = FontManager.getCurrentSpec();
-
-    return [
-
-      e.text,
-
-      e.title,
-
-      e.mood,
-
-      e.design && e.design.paletteId,
-
-      (e.photos || []).length,
-
-      e.audio ? 1 : 0,
-
-      FontManager.getCurrentKey(),
-
-      spec.font,
-
-      spec.size,
-
-      spec.lh
-
-    ].join('|');
-
-  }
-
-
-
-  function paginate(e) {
-
-    var key = buildCacheKey(e);
-
-    if (cache[e.id] && cache[e.id].k === key) return cache[e.id].v;
-
-
-
-    mzEl = mzEl || document.getElementById('mz');
-
-    var zi = mzEl.firstChild;
-
-    var spec = FontManager.getCurrentSpec();
-
-
-
-    /* Force exact active font metrics onto measurement page */
-
-    zi.style.fontFamily = spec.font;
-
-    zi.style.fontSize = spec.size + 'px';
-
-    zi.style.lineHeight = spec.lh + 'px';
-
-    zi.style.letterSpacing = spec.ls;
-
-    zi.style.fontWeight = spec.weight;
-
-
-
-    function headHTML(first) {
-
-      if (first) {
-
-        return '<div class="dt">' + esc(fmt(e.date)) + '</div>' +
-
-               '<h2>' + esc(e.title || 'Untitled') + '</h2>' +
-
-               (e.audio ? '<button class="vn">▶ 🎙️ voice note</button>' : '');
-
-      }
-
-      return '<div class="dt sm">' + esc(fmt(e.date)) + ' · continued</div>';
-
-    }
-
-
-
-    var maxH = zi.clientHeight;
-
-
-
-    function fits(first, txt, pics) {
-
-      zi.innerHTML =
-
-        headHTML(first) +
-
-        (txt ? '<div class="tx">' + esc(txt) + '</div>' : '') +
-
-        (pics.length ? '<div class="ph">' + pics.map(function(s){ return '<span class="pic"><img src="' + s + '" alt=""></span>'; }).join('') + '</div>' : '');
-
-      return zi.scrollHeight <= maxH;
-
-    }
-
-
-
-    var out = [];
-
-    var rest = e.text || '';
-
-    var first = true;
-
-
-
-    while (true) {
-
-      if (fits(first, rest, [])) {
-
-        out.push({ t: rest, p: [] });
-
-        break;
-
-      }
-
-      var lo = 0, hi = rest.length;
-
-      while (lo < hi) {
-
-        var mid = Math.ceil((lo + hi) / 2);
-
-        if (fits(first, rest.slice(0, mid), [])) lo = mid;
-
-        else hi = mid - 1;
-
-      }
-
-      var n = Math.max(1, lo);
-
-      if (n < rest.length) {
-
-        var cut = rest.slice(0, n);
-
-        var sp = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('\n'));
-
-        if (sp > n * 0.45) n = sp + 1;
-
-      }
-
-      out.push({ t: rest.slice(0, n).replace(/\s+$/, ''), p: [] });
-
-      rest = rest.slice(n).replace(/^\s+/, '');
-
-      first = false;
-
-      if (!rest) break;
-
-    }
-
-
-
-    (e.photos || []).forEach(function(s) {
-
-      var cur = out[out.length - 1];
-
-      if (fits(out.length === 1, cur.t, cur.p.concat([s]))) {
-
-        cur.p.push(s);
-
-      } else {
-
-        out.push({ t: '', p: [s] });
-
-      }
-
-    });
-
-
-
-    zi.innerHTML = '';
-
-    cache[e.id] = { k: key, v: out };
-
-    return out;
-
-  }
-
-
-
-  return { paginate: paginate, invalidateAll: invalidateAll, invalidateEntry: invalidateEntry };
-
-})();
-
-
-
-/* ==========================================================================
-
-   7. APPLICATION CONTROLLER & PAGE FLIP RENDERER
-
-   ========================================================================== */
-
 function generatePageStyle(entry, rotate) {
-
   var em = entry.emotion || EmojiPicker.getEmotion(entry.mood || '😊');
-
-  var pal = ThemeManager.selectPalette(em, entry.id || Date.now(), !!rotate);
-
+  var pal = selectPaletteForEmotion(em, entry.id || Date.now(), !!rotate);
   return { emotion: em, paletteId: pal.id, styleName: pal.styleName, palette: pal, stickers: pal.stickers, scribble: pal.scribble };
-
 }
 
+var bgMode = gs('diary_bg') || 'auto', bgImg = gs('diary_bgimg') || '', curBg;
+function setBg(cssVal, decoText) {
+  var sig = cssVal + '|' + (decoText || '');
+  if (sig === curBg) return;
+  var b = $('#bg'), d = $('#deco');
+  function paint() { b.style.background = cssVal; d.textContent = decoText || ''; }
+  if (curBg === undefined) { paint(); curBg = sig; return; }
+  curBg = sig; b.style.opacity = 0; d.style.opacity = 0;
+  setTimeout(function(){ if (curBg === sig) { paint(); b.style.opacity = 1; d.style.opacity = 1; } }, 320);
+}
 
-
-var bgMode = gs('diary_bg') || 'auto', bgImg = gs('diary_bgimg') || '';
-
-
-
-function applyBg(forceRefresh) {
-
-  if (bgMode === 'photo' && bgImg) {
-
-    BackgroundGenerator.render('url(' + bgImg + ') center/cover no-repeat', null, [], forceRefresh);
-
+function applyBg() {
+  if (bgMode === 'photo' && bgImg) { setBg('url(' + bgImg + ') center/cover no-repeat', ''); return; }
+  if (bgMode !== 'auto' && FULL_PALETTE_LIBRARY[bgMode]) {
+    var p0 = FULL_PALETTE_LIBRARY[bgMode][0];
+    setBg(p0.deskBg, p0.stickers.join(' ') + ' ' + p0.badge);
     return;
-
   }
-
-  if (bgMode !== 'auto' && ThemeManager.library[bgMode]) {
-
-    var p0 = ThemeManager.library[bgMode][0];
-
-    BackgroundGenerator.render(p0.deskBg, bgMode, p0.stickers, forceRefresh);
-
-    return;
-
-  }
-
-  if (!open) {
-
-    var happy0 = ThemeManager.library.Happy[0];
-
-    BackgroundGenerator.render(happy0.deskBg, 'Happy', happy0.stickers, forceRefresh);
-
-    return;
-
-  }
-
-  var r = pages[2 * f], l = pages[2 * f - 1];
-
-  var pg = (r && r.t === 'e') ? r : ((l && l.t === 'e') ? l : null);
-
+  if (!open) { setBg(FULL_PALETTE_LIBRARY.Happy[0].deskBg, '😊 ☀️ 🌻 💛'); return; }
+  var r = pages[2*f], l = pages[2*f-1], pg = (r && r.t === 'e') ? r : ((l && l.t === 'e') ? l : null);
   if (pg) {
-
     var stObj = pg.e.design || generatePageStyle(pg.e, false);
-
-    var emKey = pg.e.emotion || stObj.emotion || 'Happy';
-
-    var pal = stObj.palette || ThemeManager.selectPalette(emKey, pg.e.id, false);
-
-    BackgroundGenerator.render(pal.deskBg, emKey, pal.stickers, forceRefresh);
-
+    var pal = stObj.palette || selectPaletteForEmotion(stObj.emotion, pg.e.id, false);
+    setBg(pal.deskBg, pal.stickers.join(' ') + ' ' + pal.badge);
   } else {
-
-    var happyDef = ThemeManager.library.Happy[0];
-
-    BackgroundGenerator.render(happyDef.deskBg, 'Happy', happyDef.stickers, forceRefresh);
-
+    setBg(FULL_PALETTE_LIBRARY.Happy[0].deskBg, '😊 ☀️ 🌻 💛');
   }
-
 }
-
-
 
 function toast(t){ var e=$('#toast'); e.textContent=t; e.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(function(){ e.style.display='none'; }, 3200); }
-
 async function hash(s){ try{ var b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('diary:'+s)); return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join(''); } catch(e){ return btoa(unescape(encodeURIComponent('diary:'+s))); } }
-
 function fmt(d){ try{ return new Date(d+'T00:00').toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); } catch(e){ return d; } }
 
-
-
 function coverHTML(){
-
   var has = !!gs(K.pw);
-
   return '<div class="cover face" style="position:absolute;inset:0"><div class="stk s1">🦖</div><div class="stk s2">🛹</div><div class="stk s3">⚡</div><div class="stk s4">👾</div><div class="stk s5">🍕</div><div class="stamp">TOP SECRET</div><div class="frame"><h1>MY SUPER SECRET DIARY!!</h1><div class="sub">'+(has?'KEEP OUT!! (yes, you 👀)':'invent a super secret password!')+'</div>'+
-
   (has?'<input type="password" id="pw" placeholder="secret password…" autocomplete="off"><button class="gbtn" data-a="unlock">LET ME IN!</button><br><button class="link" data-a="hint">ugh, I forgot… gimme a hint</button>'
-
   :'<input type="password" id="pw" placeholder="invent a password" autocomplete="off"><input id="pw0" placeholder="what’s your name?" autocomplete="off" maxlength="24"><input id="pw2" placeholder="hint (so you don’t forget, dummy)" autocomplete="off"><button class="gbtn" data-a="create">LOCK IT UP!</button><br><button class="link" data-a="restore">📂 I have a backup file — restore it</button>')+
-
   '<div class="msg" id="msg"></div></div></div>';
-
 }
 
-
-
+/* Two-phase stacking manager: keeps active turning leaves elevated above both stacks until turn completes */
 function go(n) {
-
   var prevF = f;
-
   f = Math.max(0, Math.min(N, n));
-
   var leaves = document.querySelectorAll('.leaf');
 
-
-
   leaves.forEach(function(el, i) {
-
     var shouldFlip = i < f;
-
     var wasFlipped = el.classList.contains('fl');
-
     var isChanging = shouldFlip !== wasFlipped;
 
-
-
     if (isChanging) {
-
       el.classList.add('turning');
-
+      /* Elevate turning leaf above both left & right stacks during motion */
       var dist = Math.abs(i - prevF);
-
       el.style.zIndex = 200 + (N - dist);
-
       el.classList.toggle('fl', shouldFlip);
-
     } else {
-
       el.classList.remove('turning');
-
       el.style.zIndex = shouldFlip ? (i + 1) : (N - i);
-
     }
-
   });
 
-
-
   var bk = $('#book');
-
   bk.classList.toggle('is-open', f > 0 && f < N);
-
   bk.style.transform = f === 0 ? 'translate3d(-25%, 0, 0)' : f === N ? 'translate3d(25%, 0, 0)' : 'translate3d(0, 0, 0)';
-
   $('#ind').textContent = f <= 1 ? 'cover' : f >= N ? 'the end' : 'spread ' + f + ' / ' + (N - 1);
-
-  applyBg(false);
-
+  applyBg();
 }
-
-
 
 function fit() {
-
   var s = Math.min(1, (innerWidth - 16) / 880, (innerHeight - 120) / 560);
-
   var st = $('#stage'); st.style.transform = 'scale(' + s + ')';
-
   var h = $('#holder'); h.style.width = 880 * s + 'px'; h.style.height = 560 * s + 'px';
-
 }
-
 addEventListener('resize', fit);
 
-
-
 function showEntry(id) {
-
   build();
-
   var idx = pages.findIndex(function(p){ return p.t === 'e' && p.e.id === id; });
-
   if (idx < 0) return;
-
   var l = Math.floor(idx / 2);
-
   go(idx % 2 ? l + 1 : l);
-
 }
-
-
 
 function thumbs(){ $('#th').innerHTML = photos.map(function(s,i){ return '<img src="'+s+'" alt="" title="tap to remove" data-a="rm" data-i="'+i+'">'; }).join(''); }
-
 function shrink(file,mx){ return new Promise(function(res){
-
   var r = new FileReader(); r.onload = function(){ var im = new Image(); im.onload = function(){
-
     var m = mx || 640, k = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas');
-
     c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
-
     res(c.toDataURL('image/jpeg', 0.72));
-
   }; im.onerror = function(){ res(null); }; im.src = r.result; };
-
   r.onerror = function(){ res(null); }; r.readAsDataURL(file);
-
 }); }
-
 $('#fp').addEventListener('change', async function(ev){
-
   for (var i = 0; i < ev.target.files.length; i++) { var d = await shrink(ev.target.files[i]); if (d) photos.push(d); }
-
   thumbs();
-
 });
-
 function persist(){ if (!ss(K.ent, JSON.stringify(entries))) toast('Storage is full — remove a photo or an old page.'); }
 
-
-
 document.addEventListener('click', async function(ev){
-
   var t = ev.target.closest('[data-a]');
-
   if (ev.target.matches('.ph img')) { $('#lb img').src = ev.target.src; $('#lb').classList.add('on'); return; }
-
   if (ev.target.closest('#lb')) { $('#lb').classList.remove('on'); return; }
-
   if (!t) return;
-
   var a = t.dataset.a, msg = $('#msg');
-
   if (a === 'create') {
-
     var p = $('#pw').value; if (p.length < 3) { msg.textContent = 'Use at least 3 characters.'; return; }
-
     ss(K.pw, await hash(p)); ss(K.hint, $('#pw2').value || ''); ss('diary_name', ($('#pw0').value || '').trim().slice(0, 24)); unlock();
-
   } else if (a === 'unlock') {
-
     var ok = (await hash($('#pw').value)) === gs(K.pw);
-
     if (ok) unlock(); else { msg.textContent = 'NOPE!! 🚨 Wrong password, snooper!'; $('#pw').value = ''; }
-
   } else if (a === 'hint') { var h = gs(K.hint); msg.textContent = h ? 'Hint: ' + h : 'You didn’t leave a hint.'; }
-
   else if (a === 'next') go(f + 1);
-
   else if (a === 'prev') go(f - 1);
-
   else if (a === 'new') openModal();
-
   else if (a === 'bgphoto') $('#bgfile').click();
-
   else if (a === 'drive') doDrive();
-
   else if (a === 'email') doEmail();
-
   else if (a === 'backup') doBackup();
-
   else if (a === 'restore') $('#rfile').click();
-
   else if (a === 'rec') toggleRec();
-
   else if (a === 'dict') toggleDict();
-
   else if (a === 'adel') { aud = null; showAud(); }
-
   else if (a === 'aplay') playAud(aud && aud.blob ? aud : { id: editId });
-
   else if (a === 'play') playAud({ id: t.dataset.id });
-
   else if (a === 'redo') {
-
     var ee = entries.find(function(e){ return e.id == t.dataset.id; }); if (!ee) return;
-
     t.disabled = true;
-
     ee.design = generatePageStyle(ee, true);
-
-    PageLayoutEngine.invalidateEntry(ee.id);
-
+    delete PG[ee.id];
     persist(); showEntry(ee.id);
-
     toast('🎨 ' + ee.design.styleName);
-
   }
-
   else if (a === 'read') { if (!entries.length) { toast('No pages written yet — start with your first entry!'); return; } go(1); }
-
   else if (a === 'edit') openModal(entries.find(function(e){ return e.id == t.dataset.id; }));
-
   else if (a === 'del') {
-
-    if (t.dataset.sure) { entries = entries.filter(function(e){ return e.id != t.dataset.id; }); aDel('a_' + t.dataset.id); PageLayoutEngine.invalidateEntry(t.dataset.id); persist(); var c = f; build(); go(c); }
-
+    if (t.dataset.sure) { entries = entries.filter(function(e){ return e.id != t.dataset.id; }); aDel('a_' + t.dataset.id); delete PG[t.dataset.id]; persist(); var c = f; build(); go(c); }
     else { t.dataset.sure = 1; t.textContent = 'sure?'; }
-
   }
-
   else if (a === 'rm') { photos.splice(+t.dataset.i, 1); thumbs(); }
-
   else if (a === 'cancel') { stopRec(); EmojiPicker.close(); $('#modal').classList.remove('on'); }
-
   else if (a === 'save') {
-
     var text = $('#fx').value.trim();
-
     if (!text && !photos.length) { toast('Write something or add a photo first.'); return; }
-
     var moodVal = $('#fm').value || '😊';
-
     var emLabel = EmojiPicker.getEmotion(moodVal);
-
     var prevEntry = editId ? entries.find(function(x){ return x.id === editId; }) : null;
-
     var moodChanged = prevEntry && prevEntry.mood !== moodVal;
-
     var rec = {
-
       id: editId || Date.now(),
-
       date: $('#fd').value,
-
       title: $('#ft').value.trim(),
-
       text: text,
-
       mood: moodVal,
-
       emotion: emLabel,
-
       photos: photos,
-
       design: (prevEntry && !moodChanged && prevEntry.design) ? prevEntry.design : null
-
     };
-
     if (!rec.design) rec.design = generatePageStyle(rec, $('#ai').checked);
-
     if (editId) entries = entries.map(function(e){ return e.id === editId ? rec : e; }); else entries.push(rec);
-
-    PageLayoutEngine.invalidateEntry(rec.id);
-
+    delete PG[rec.id];
     EmojiPicker.close();
-
     $('#modal').classList.remove('on');
-
     await saveAud(rec); persist(); showEntry(rec.id);
-
   }
-
   else if (a === 'lock') { open = false; $('#nav').classList.add('hide'); go(0); setTimeout(build, 900); }
-
 });
-
-
 
 document.addEventListener('keydown', function(e){
-
   if (e.key === 'Enter' && document.activeElement && /^pw2?$/.test(document.activeElement.id)) { var b = document.querySelector('.cover .gbtn'); if (b) b.click(); }
-
   if (!open || $('#modal').classList.contains('on')) return;
-
   if (e.key === 'ArrowRight') go(f + 1);
-
   if (e.key === 'ArrowLeft') go(f - 1);
-
   if (e.key === 'Escape') $('#lb').classList.remove('on');
-
 });
 
-
-
 function unlock(){ open = true; $('#nav').classList.remove('hide'); var idx = pages.findIndex(function(p){ return p.t === 'new'; }); var l = Math.floor(idx / 2); go(idx % 2 ? l + 1 : l); }
-
-var aud = null, recObj = null, dictObj = null, dictOn = false, curA;
-
+var PG = {}, mz, aud = null, recObj = null, dictObj = null, dictOn = false, curA;
 function fd2(s){ s = s || 0; return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
-
 function idb(){ return new Promise(function(res,rej){ var r = indexedDB.open('diary_audio', 1); r.onupgradeneeded = function(){ r.result.createObjectStore('a'); }; r.onsuccess = function(){ res(r.result); }; r.onerror = function(){ rej(r.error); }; }); }
-
 async function aPut(k,b){ var d = await idb(); return new Promise(function(res,rej){ var t = d.transaction('a','readwrite'); t.objectStore('a').put(b,k); t.oncomplete = res; t.onerror = rej; }); }
-
-async function aGet(k){ var d = await idb(); return new Promise(function(res,rej){ var q = d.transaction('a').objectStore('a').get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = function(){ rej(q.error); }; }); }
-
+async function aGet(k){ var d = await idb(); return new Promise(function(res,rej){ var q = d.transaction('a').objectStore('a').get(k); q.onsuccess = function(){ res(q.result); }; q.onerror = rej; }); }
 async function aDel(k){ try{ var d = await idb(); d.transaction('a','readwrite').objectStore('a').delete(k); } catch(x){} }
-
 async function saveAud(rec){ try{ if (aud && aud.blob) { await aPut('a_'+rec.id, aud.blob); rec.audio = { dur: aud.dur }; } else if (aud && aud.keep) { rec.audio = { dur: aud.dur }; } else { rec.audio = null; await aDel('a_'+rec.id); } } catch(x){ toast('Couldn’t save voice note.'); rec.audio = null; } }
-
 async function playAud(x){ if (curA) { curA.pause(); curA = null; return; } try{ var b = x.blob || await aGet('a_'+x.id); if (!b) { toast('Voice note not found.'); return; } curA = new Audio(URL.createObjectURL(b)); curA.onended = function(){ curA = null; }; await curA.play(); } catch(err){ curA = null; toast('Couldn’t play voice note.'); } }
-
 function showAud(){ $('#aud').innerHTML = aud ? '🎙️ voice note ' + fd2(aud.dur) + ' <button class="ghost" data-a="aplay">▶ play</button> <button class="ghost" data-a="adel">✖ remove</button>' : ''; }
-
 function resetRecBtn(){ var b = $('#recb'); if (b) b.textContent = '⏺ Record voice note'; }
-
 function stopRec(){ try{ if (recObj) { recObj.discard = true; recObj.mr.stop(); } } catch(x){} recObj = null; resetRecBtn(); try{ if (dictOn && dictObj) dictObj.stop(); } catch(x){} }
-
 async function toggleRec(){
-
   if (recObj) { recObj.mr.stop(); return; }
-
   try {
-
     var st = await navigator.mediaDevices.getUserMedia({ audio: true });
-
     var mr = new MediaRecorder(st, { audioBitsPerSecond: 32000 }), ch = [], t0 = Date.now(), obj = { mr: mr, discard: false }, tm, iv; recObj = obj;
-
     mr.ondataavailable = function(ev){ if (ev.data && ev.data.size) ch.push(ev.data); };
-
     mr.onstop = function(){ st.getTracks().forEach(function(t){ t.stop(); }); clearTimeout(tm); clearInterval(iv); if (recObj === obj) recObj = null; resetRecBtn(); if (obj.discard) return; aud = { blob: new Blob(ch, { type: mr.mimeType || 'audio/webm' }), dur: Math.round((Date.now() - t0) / 1000) }; showAud(); };
-
     mr.start(); tm = setTimeout(function(){ if (mr.state !== 'inactive') mr.stop(); }, 180000);
-
     iv = setInterval(function(){ var b = $('#recb'); if (b) b.textContent = '⏹ Stop · ' + fd2(Math.round((Date.now() - t0) / 1000)); }, 500);
-
     $('#recb').textContent = '⏹ Stop · 0:00';
-
   } catch(x) { toast('Microphone permission denied.'); }
-
 }
-
 function toggleDict(){ if (!dictObj) { toast('Speech-to-text unavailable — use Record voice note.'); return; } if (dictOn) { dictObj.stop(); return; } dictObj.start().catch(function(){ toast('Microphone permission denied.'); }); }
 
-
-
 function openModal(e){
-
   editId = e ? e.id : null; photos = e && e.photos ? e.photos.slice() : []; aud = e && e.audio ? { keep: true, dur: e.audio.dur } : null; stopRec();
-
   $('#mt').textContent = e ? 'Edit this page' : 'Today’s page';
-
   $('#fd').value = e ? e.date : new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
   $('#ft').value = e ? e.title : ''; $('#fx').value = e ? e.text : '';
-
   setSelectedMood(e && e.mood ? e.mood : '😊', e && e.emotion);
-
   $('#fp').value = '';
-
   thumbs(); showAud(); $('#modal').classList.add('on');
-
 }
 
-
+function chunkKey(e){ return [e.text, e.title, e.mood, e.design && e.design.paletteId, (e.photos || []).length, e.audio ? 1 : 0, gs(K.pen)].join('|'); }
+function paginate(e){
+  var c = PG[e.id], key = chunkKey(e); if (c && c.k === key) return c.v;
+  mz = mz || document.getElementById('mz'); var zi = mz.firstChild;
+  function head(first){ return first ? '<div class="dt">' + esc(fmt(e.date)) + '</div><h2>' + esc(e.title || 'Untitled') + '</h2>' + (e.audio ? '<button class="vn">▶ 🎙️ voice note</button>' : '') : '<div class="dt sm">' + esc(fmt(e.date)) + ' · continued</div>'; }
+  function fits(first, txt, pics){
+    zi.innerHTML = head(first) + (txt ? '<div class="tx">' + esc(txt) + '</div>' : '') + (pics.length ? '<div class="ph">' + pics.map(function(s){ return '<span class="pic"><img src="' + s + '" alt=""></span>'; }).join('') + '</div>' : '');
+    return zi.scrollHeight <= zi.clientHeight + 1;
+  }
+  var out = [], rest = e.text || '', first = true;
+  while (true) {
+    if (fits(first, rest, [])) { out.push({ t: rest, p: [] }); break; }
+    var lo = 0, hi = rest.length;
+    while (lo < hi) { var mid = Math.ceil((lo + hi) / 2); if (fits(first, rest.slice(0, mid), [])) lo = mid; else hi = mid - 1; }
+    var n = Math.max(1, lo);
+    if (n < rest.length) { var cut = rest.slice(0, n), sp = Math.max(cut.lastIndexOf(' '), cut.lastIndexOf('\n')); if (sp > n * 0.5) n = sp + 1; }
+    out.push({ t: rest.slice(0, n).replace(/\s+$/, ''), p: [] });
+    rest = rest.slice(n).replace(/^\s+/, '');
+    first = false;
+    if (!rest) break;
+  }
+  (e.photos || []).forEach(function(s){
+    var cur = out[out.length - 1];
+    if (fits(out.length === 1, cur.t, cur.p.concat([s]))) cur.p.push(s); else out.push({ t: '', p: [s] });
+  });
+  zi.innerHTML = ''; PG[e.id] = { k: key, v: out }; return out;
+}
 
 function pageHTML(p, i){
-
   var side = i % 2 ? 'L' : 'R';
-
   if (p.t === 'end') return '<div class="face endp"><div>THIS BOOK BELONGS TO:<br><span contenteditable="true" spellcheck="false" oninput="try{localStorage.setItem(\'diary_name\',this.textContent.slice(0,24))}catch(e){}" style="display:inline-block;min-width:150px;border-bottom:3px dashed #222;color:#ff3d6e;font-size:34px;padding:0 8px;margin:6px 0;outline:none">' + esc(gs('diary_name') == null ? 'Vishnu' : gs('diary_name')) + '</span><br><small style="font-size:17px">(no peeking!! 🙈)</small></div></div>';
-
   if (p.t === 'new') return '<div class="face page ' + side + '"><div class="in"><div class="newp" style="margin:auto">Blank page!! Go wild ✏️💥<br><button class="big" data-a="new">✎ Write today’s entry</button><br><button class="big" data-a="read" style="background:#e9dcc0;color:#5a1f31;font-size:20px">📖 Read the diary</button></div></div></div>';
-
   var e = p.e, c = p.c, first = p.k === 0;
-
   var D = e.design || generatePageStyle(e, false);
-
-  var P = D.palette || ThemeManager.selectPalette(D.emotion, e.id, false);
-
+  var P = D.palette || selectPaletteForEmotion(D.emotion, e.id, false);
   var s = D.stickers || P.stickers || ['⭐', '✨', '💫', '🎈'];
-
-  var st = ThemeManager.styleAttr(P);
-
+  var st = paletteStyleAttr(P);
   var emLabel = e.emotion || D.emotion || 'Happy';
-
   var h = first ? '<div class="dt">' + esc(fmt(e.date)) + ' · ' + esc(emLabel) + '</div><h2>' + esc(e.title || 'Untitled') + '</h2>' + (e.audio ? '<button class="vn" data-a="play" data-id="' + e.id + '">▶ 🎙️ voice note</button>' : '') : '<div class="dt sm">' + esc(fmt(e.date)) + ' · ' + esc(emLabel) + ' · continued</div>';
-
   var sl = first ? '<span class="mood">' + esc(e.mood || '') + '</span>' : '';
-
-  for (var q = 0; q < 4; q++) sl += '<span class="st">' + esc(s[(q + p.k) % s.length] || '⭐') + '</span>';
-
+  for (var q = 0; q < 4; q++) sl += '<span class="st">' + esc(s[(q + p.k) % 4] || '⭐') + '</span>';
   sl += '<span class="sc">' + esc(D.scribble || '') + '</span>';
-
   return '<div class="face page ' + side + '"' + st + '><div class="in">' + h + (c.t ? '<div class="tx">' + esc(c.t) + '</div>' : '') + (c.p.length ? '<div class="ph">' + c.p.map(function(x){ return '<span class="pic"><img src="' + x + '" alt="photo"></span>'; }).join('') + '</div>' : '') + '</div><span class="bd">' + esc((P.badge || '✨').repeat(12)) + '</span><div class="stp">' + sl + '</div>' + (first ? '<div class="acts"><button data-a="edit" data-id="' + e.id + '">edit</button><button data-a="redo" data-id="' + e.id + '">🎨 new palette</button><button data-a="del" data-id="' + e.id + '">delete</button></div>' : '') + '<span class="pn">' + (i - 1) + '</span></div>';
-
 }
-
-
 
 function build(){
-
   var s = entries.slice().sort(function(a,b){ return a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id; });
-
   pages = [{ t: 'cover' }, { t: 'end' }];
-
-  s.forEach(function(e){ PageLayoutEngine.paginate(e).forEach(function(c, k){ pages.push({ t: 'e', e: e, c: c, k: k }); }); });
-
+  s.forEach(function(e){ paginate(e).forEach(function(c, k){ pages.push({ t: 'e', e: e, c: c, k: k }); }); });
   pages.push({ t: 'new' });
-
   if (pages.length % 2) pages.push({ t: 'blank' });
-
   N = pages.length / 2;
-
   var h = '';
-
   for (var l = 0; l < N; l++) {
-
     var a = 2 * l, b = 2 * l + 1;
-
     var front = pages[a].t === 'cover' ? coverHTML() : pageHTML(pages[a], a);
-
     var back = pages[b].t === 'blank' ? '<div class="face page L back"></div>' : pageHTML(pages[b], b).replace('class="face', 'class="face back');
-
     h += '<div class="leaf" data-l="' + l + '">' + front + back + '</div>';
-
   }
-
   h += '<div id="spine-crease"></div>';
-
   var bk = $('#book');
-
   bk.innerHTML = h;
 
-
-
+  /* Settle exact z-index & remove curl shadow once each leaf finishes its 60fps transition */
   bk.querySelectorAll('.leaf').forEach(function(el, i) {
-
     el.addEventListener('transitionend', function(ev) {
-
       if (ev.propertyName !== 'transform') return;
-
       el.classList.remove('turning');
-
       var isFl = el.classList.contains('fl');
-
       el.style.zIndex = isFl ? (i + 1) : (N - i);
-
     });
-
   });
-
-
 
   go(f);
-
 }
-
-
 
 /* Backup / Restore / Cloud Save */
-
 document.body.insertAdjacentHTML('beforeend','<input type="file" id="rfile" accept=".json,application/json" hidden><div id="pwm" style="position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:99;padding:16px"><div class="card"><h3 id="pwt"></h3><input type="password" id="pwi" autocomplete="off" placeholder="diary password"><div class="row"><button class="big" style="font-size:18px;margin:0;flex:1" data-pw="ok">OK</button><button class="ghost" data-pw="no">Cancel</button></div></div></div>');
-
 var pwRes = null;
-
 function askPw(t){ return new Promise(function(res){ $('#pwt').textContent = t; $('#pwi').value = ''; $('#pwm').style.display = 'flex'; setTimeout(function(){ $('#pwi').focus(); }, 50); pwRes = res; }); }
-
 function pwDone(v){ $('#pwm').style.display = 'none'; if (pwRes) { var r = pwRes; pwRes = null; r(v); } }
-
 document.addEventListener('click', function(ev){ var t = ev.target.closest('[data-pw]'); if (t) pwDone(t.dataset.pw === 'ok' ? $('#pwi').value : null); });
-
 document.addEventListener('keydown', function(ev){ if (ev.target.id === 'pwi' && ev.key === 'Enter') pwDone(ev.target.value); });
-
 document.addEventListener('change', function(ev){ if (ev.target.id === 'rfile') { var fl = ev.target.files[0]; ev.target.value = ''; if (fl) doRestore(fl); } });
-
 function u8b(a){ var s = ''; for (var i = 0; i < a.length; i += 8192) s += String.fromCharCode.apply(null, a.subarray(i, i + 8192)); return btoa(s); }
-
 function b8u(s){ var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
-
 function b64(b){ return new Promise(function(res){ var r = new FileReader(); r.onload = function(){ res(r.result); }; r.readAsDataURL(b); }); }
-
 function d2b(d){ var p = d.split(','), u = b8u(p[1]); return new Blob([u], { type: p[0].slice(5, p[0].indexOf(';')) }); }
-
 async function dkey(pw,salt){ var m = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']); return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: salt, iterations: 250000, hash: 'SHA-256' }, m, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); }
-
 async function encPack(obj,pw){ var salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), k = await dkey(pw, salt), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, k, new TextEncoder().encode(JSON.stringify(obj)))); return JSON.stringify({ app: 'my-diary', v: 2, salt: u8b(salt), iv: u8b(iv), data: u8b(ct) }); }
-
 async function decPack(txt,pw){ var p = JSON.parse(txt); if (p.app !== 'my-diary' || p.v !== 2) throw new Error('format'); var k = await dkey(pw, b8u(p.salt)), pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b8u(p.iv) }, k, b8u(p.data)); return JSON.parse(new TextDecoder().decode(pt)); }
-
 async function mkBackup(){
-
   var pw = await askPw('Type your diary password to lock this backup 🔒'); if (pw == null) return null;
-
   if ((await hash(pw)) !== gs(K.pw)) { toast('NOPE!! Wrong password.'); return null; }
-
   var o = { ls: {}, audio: {} };
-
   ['diary_pw','diary_hint','diary_entries','diary_name','diary_bg','diary_bgimg','diary_pen_v1'].forEach(function(k){ var v = gs(k); if (v != null) o.ls[k] = v; });
-
   for (var i = 0; i < entries.length; i++) { var e = entries[i]; if (e.audio) { var b = await aGet('a_'+e.id); if (b) o.audio[e.id] = await b64(b); } }
-
   return { txt: await encPack(o, pw), name: 'DIARY_BACKUP_' + new Date().toLocaleDateString('en-GB').replace(/\//g, '-') + '.json' };
-
 }
-
 function saveFile(f){ var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); }
-
 async function doBackup(){ try{ var r = await mkBackup(); if (!r) return; saveFile(new File([r.txt], r.name, { type: 'application/json' })); toast('🔒 Locked backup saved!'); } catch(x){ toast('Couldn’t make backup.'); } }
-
 async function doRestore(file){ try{
-
   var txt = await file.text(), pw = await askPw('Enter the password that locked this backup 🔑'); if (pw == null) return;
-
   var o; try{ o = await decPack(txt, pw); } catch(x){ toast('Wrong password.'); return; }
-
   var ls = o.ls || {}, adopt = (!gs(K.pw) || !entries.length);
-
   if (adopt) ['diary_pw','diary_hint','diary_name','diary_pen_v1'].forEach(function(k){ if (ls[k] != null) ss(k, ls[k]); });
-
-  FontManager.apply(gs(K.pen) || 'pen1');
-
+  applyNotebookPen(gs(K.pen) || 'pen1');
   var inc = JSON.parse(ls.diary_entries || '[]'), have = {}, add = 0; entries.forEach(function(e){ have[e.id] = 1; });
-
   for (var i = 0; i < inc.length; i++) { var e = inc[i]; if (!have[e.id]) { entries.push(e); add++; var d = o.audio && o.audio[e.id]; if (d) await aPut('a_'+e.id, d2b(d)); } }
-
-  persist(); PageLayoutEngine.invalidateAll(); build(); toast('📂 Restored ' + add + ' page(s)!');
-
+  persist(); PG = {}; build(); toast('📂 Restored ' + add + ' page(s)!');
 } catch(x){ toast('Couldn’t restore file.'); } }
-
 document.body.insertAdjacentHTML('beforeend','<style>#mnu{position:fixed;display:none;z-index:60;background:#fffef5;border:3px solid #222;border-radius:14px;box-shadow:4px 4px 0 #222;padding:6px;min-width:190px;flex-direction:column;gap:2px}#mnu.on{display:flex}#mnu button{font-family:var(--pen-font);font-size:18px;font-weight:700;text-align:left;background:none;border:none;border-radius:8px;padding:8px 10px;cursor:pointer;color:#222}#mnu button:hover{background:#ffe14d}</style><div id="mnu"><button data-a="drive">☁️ Save to Google Drive</button><button data-a="backup">💾 Download backup</button><button data-a="restore">📂 Restore backup</button><button data-a="email">✉️ Email backup</button></div>');
-
 document.addEventListener('click', function(ev){ var m = $('#mnu'), t = ev.target.closest('[data-a]'); if (t && t.dataset.a === 'menu') { var r = t.getBoundingClientRect(); m.style.left = Math.max(8, Math.min(innerWidth - 200, r.left - 70)) + 'px'; m.style.bottom = (innerHeight - r.top + 8) + 'px'; m.classList.toggle('on'); } else m.classList.remove('on'); });
-
 async function doDrive(){ try{ var r = await mkBackup(); if (!r) return; saveFile(new File([r.txt], r.name, { type: 'application/json' })); window.open('https://drive.google.com/drive/search?q=' + encodeURIComponent('DIARY type:folder'), '_blank'); toast('Backup downloaded — drag into Drive.'); } catch(x){ toast('Error creating backup.'); } }
-
 async function doEmail(){ try{ var r = await mkBackup(); if (!r) return; saveFile(new File([r.txt], r.name, { type: 'application/json' })); window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent('vardhanksvishnu@gmail.com') + '&su=' + encodeURIComponent('Diary backup ' + r.name.replace('DIARY_BACKUP_','').replace('.json','')), '_blank'); toast('Backup downloaded — attach in Gmail.'); } catch(x){ toast('Error creating backup.'); } }
 
-
-
 fit();
-
 (function initControls(){
-
   var ps = $('#pensel');
-
-  ps.value = FontManager.getCurrentKey();
-
-
-
-  /* Font change handler: Strictly updates FontManager + PageLayoutEngine. Never alters theme/background! */
-
+  ps.value = gs(K.pen) || 'pen1';
   ps.onchange = function(){
-
-    var spec = FontManager.apply(ps.value);
-
-    PageLayoutEngine.invalidateAll();
-
+    applyNotebookPen(ps.value);
+    PG = {};
     build();
-
-    toast('✒️ Font switched to ' + spec.name);
-
+    toast('✒️ Pen updated across entire notebook');
   };
-
-
 
   var s = $('#bgsel'), h = '<option value="auto">✨ Auto (matches page emotion)</option>';
-
-  Object.keys(ThemeManager.library).forEach(function(k){ var p = ThemeManager.library[k][0]; h += '<option value="' + k + '">' + p.badge + ' ' + k + '</option>'; });
-
+  Object.keys(FULL_PALETTE_LIBRARY).forEach(function(k){ var p = FULL_PALETTE_LIBRARY[k][0]; h += '<option value="' + k + '">' + p.badge + ' ' + k + '</option>'; });
   h += '<option value="photo">🖼️ My own photo</option>';
-
   s.innerHTML = h; s.value = bgMode;
-
   s.onchange = function(){
-
     if (s.value === 'photo' && !bgImg) { $('#bgfile').click(); s.value = bgMode; return; }
-
-    bgMode = s.value; ss('diary_bg', bgMode); BackgroundGenerator.resetSignature(); applyBg(true);
-
+    bgMode = s.value; ss('diary_bg', bgMode); curBg = undefined; applyBg();
   };
-
   $('#bgfile').onchange = async function(){
-
     var fl = this.files[0]; if (!fl) return;
-
     var d = await shrink(fl, 1400); if (!d) return;
-
     if (!ss('diary_bgimg', d)) { toast('Photo too large.'); return; }
-
-    bgImg = d; bgMode = 'photo'; ss('diary_bg', 'photo'); s.value = 'photo'; BackgroundGenerator.resetSignature(); applyBg(true);
-
+    bgImg = d; bgMode = 'photo'; ss('diary_bg', 'photo'); s.value = 'photo'; curBg = undefined; applyBg();
   };
-
 })();
-
-
 
 build();
-
-if (document.fonts && document.fonts.ready) {
-
-  document.fonts.ready.then(function(){
-
-    PageLayoutEngine.invalidateAll();
-
-    build();
-
-  });
-
-}
-
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ PG = {}; build(); });
 setTimeout(function(){ var i = $('#pw'); if (i) i.focus(); }, 300);
-
 })();
-
 </script>
-
 </body>
-
 </html>
